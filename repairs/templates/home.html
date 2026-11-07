@@ -1,0 +1,16 @@
+<h1>Hello, {{ user.username }}</h1>
+<p>Your role: {{ groups|join:", " }}</p>
+<p><a href="{% url 'report_create' %}">Report a repair</a></p>
+{% if is_staff_role %}
+<p><a href="{% url 'case_list' %}">View all cases</a></p>
+{% endif %}
+{% if is_contractor %}
+<p><a href="{% url 'my_cases' %}">My cases</a></p>
+{% endif %}
+{% if is_manager %}
+<p><a href="{% url 'dashboard' %}">Dashboard</a></p>
+{% endif %}
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button type="submit">Log out</button>
+</form>

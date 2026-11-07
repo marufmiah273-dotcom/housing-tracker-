@@ -1,0 +1,5 @@
+django>=6.1,<6.2
+pillow
+pytest
+pytest-django
+psycopg[binary]

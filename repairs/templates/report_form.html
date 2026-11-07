@@ -1,0 +1,7 @@
+<h1>Report a repair</h1>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Submit report</button>
+</form>
+<p><a href="{% url 'home' %}">Back</a></p>

@@ -1,0 +1,8 @@
+<h1>Assign case #{{ case.id }}</h1>
+<p>{{ case.report.description }} ({{ case.report.severity }})</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Assign</button>
+</form>
+<p><a href="{% url 'case_list' %}">Back</a></p>

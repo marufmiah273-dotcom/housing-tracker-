@@ -1,0 +1,8 @@
+<h1>Update case #{{ case.id }}</h1>
+<p>{{ case.report.description }} (current status: {{ case.status }})</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Update</button>
+</form>
+<p><a href="{% url 'my_cases' %}">Back</a></p>

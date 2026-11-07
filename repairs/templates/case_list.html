@@ -1,0 +1,28 @@
+<h1>All cases</h1>
+<table border="1" cellpadding="6">
+  <tr>
+    <th>Case</th>
+    <th>Description</th>
+    <th>Severity</th>
+    <th>Status</th>
+    <th>Contractor</th>
+    <th>Deadline</th>
+    <th>Alert</th>
+    <th>Action</th>
+  </tr>
+  {% for case in cases %}
+  <tr>
+    <td>#{{ case.id }}</td>
+    <td>{{ case.report.description }}</td>
+    <td>{{ case.report.severity }}</td>
+    <td>{{ case.status }}</td>
+    <td>{{ case.contractor.username|default:"-" }}</td>
+    <td>{{ case.deadline }}</td>
+    <td><strong>{{ case.alert }}</strong></td>
+    <td><a href="{% url 'case_assign' case.id %}">Assign</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="8">No cases yet.</td></tr>
+  {% endfor %}
+</table>
+<p><a href="{% url 'home' %}">Back</a></p>

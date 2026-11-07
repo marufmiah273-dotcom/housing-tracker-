@@ -1,0 +1,40 @@
+<h1>Compliance dashboard</h1>
+
+<ul>
+  <li>Total cases: {{ stats.total }}</li>
+  <li>Completed: {{ stats.completed }}</li>
+  <li>Overdue: <strong>{{ stats.overdue }}</strong></li>
+  <li>At risk: <strong>{{ stats.at_risk }}</strong></li>
+</ul>
+
+<h2>By status</h2>
+<ul>
+  {% for label, count in stats.by_status.items %}
+  <li>{{ label }}: {{ count }}</li>
+  {% endfor %}
+</ul>
+
+<h2>Cases needing attention</h2>
+<table border="1" cellpadding="6">
+  <tr>
+    <th>Case</th>
+    <th>Description</th>
+    <th>Status</th>
+    <th>Contractor</th>
+    <th>Deadline</th>
+    <th>Alert</th>
+  </tr>
+  {% for case in problem_cases %}
+  <tr>
+    <td>#{{ case.id }}</td>
+    <td>{{ case.report.description }}</td>
+    <td>{{ case.status }}</td>
+    <td>{{ case.contractor.username|default:"-" }}</td>
+    <td>{{ case.deadline }}</td>
+    <td><strong>{{ case.alert }}</strong></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">Nothing overdue or at risk.</td></tr>
+  {% endfor %}
+</table>
+<p><a href="{% url 'home' %}">Back</a></p>
