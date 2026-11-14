@@ -1,3 +1,13 @@
-<h1>Thank you</h1>
-<p>Your report has been submitted.</p>
-<p><a href="{% url 'home' %}">Back to home</a></p>
+{% extends "base.html" %}
+{% block title %}Report sent{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <div class="ok-mark">&#10003;</div>
+  <h1>Report sent</h1>
+  <p class="muted">Thank you. A case has been opened and a housing officer will assign a contractor.</p>
+  <div class="btn-row">
+    <a class="btn primary" href="{% url 'home' %}">Back to home</a>
+    <a class="btn secondary" href="{% url 'report_create' %}">Report another repair</a>
+  </div>
+</div>
+{% endblock %}

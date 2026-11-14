@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}My reports{% endblock %}
+{% block content %}
+<style>
+.rep{margin-bottom:1.5rem;max-width:820px}
+.rep-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.rep-head h2{margin:0}
+.rep-head p{margin:.1rem 0 0}
+.rep-tags{display:flex;gap:.6rem;align-items:center}
+.rep-photo{max-width:220px;border-radius:12px;border:1px solid var(--line);display:block;margin:.5rem 0 1rem}
+.steps{display:flex;list-style:none;margin:1.25rem 0;padding:0;counter-reset:s}
+.steps li{flex:1;position:relative;text-align:center;font-size:.85rem;color:var(--muted);padding-top:2.1rem;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:1.7rem;height:1.7rem;border-radius:50%;background:var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:700;z-index:1}
+.steps li::after{content:"";position:absolute;top:.8rem;left:-50%;width:100%;height:3px;background:var(--line)}
+.steps li:first-child::after{display:none}
+.steps li.done{color:var(--ink);font-weight:600}
+.steps li.done::before{background:var(--brand2);color:#fff}
+.steps li.done::after{background:var(--brand2)}
+.rep h3{margin:1.25rem 0 .5rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.timeline{list-style:none;margin:0;padding:0 0 0 1rem;border-left:2px solid var(--line)}
+.timeline li{padding:.25rem 0 .25rem .75rem;position:relative}
+.timeline li::before{content:"";position:absolute;left:-1.45rem;top:.8rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--brand2)}
+.timeline span{color:var(--muted);font-size:.85rem;margin-right:.5rem}
+.cd{display:inline-block;padding:.15rem .7rem;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--brand-soft);color:var(--brand-ink)}
+.cd.warn{background:var(--amber-bg);color:var(--amber)}
+.cd.bad{background:var(--red-bg);color:var(--red)}
+.rate{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end;position:relative}
+.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate label{font-size:2rem;line-height:1;color:var(--line);cursor:pointer;padding:0 .1rem;margin:0}
+.rate input:checked ~ label,.rate label:hover,.rate label:hover ~ label{color:#d98a00}
+.stars-done{font-size:1.5rem;color:#d98a00;letter-spacing:.1rem}
+.stars-done .off{color:var(--line)}
+.fb textarea{min-height:3.4rem;margin:.4rem 0 .8rem}
+</style>
+<a class="crumb" href="{% url 'home' %}">Back to home</a>
+<h1>My reports</h1>
+<p class="lede">Follow each repair from the day you reported it until it is completed.</p>
+
+{% for case in cases %}
+<section class="panel rep {% if case.deadline and case.deadline < today and case.status != 'completed' %}late{% endif %}">
+  <div class="rep-head">
+    <div>
+      <h2>Report #{{ case.report.id }}</h2>
+      <p class="muted">Sent {{ case.report.created_at|date:"j M Y" }}</p>
+    </div>
+    <div class="rep-tags">
+      <span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span>
+      <span class="pill {{ case.status }}">{{ case.get_status_display }}</span>
+    </div>
+  </div>
+  <p>{{ case.report.description }}</p>
+  {% if case.report.photo %}
+  <a href="{{ case.report.photo.url }}" target="_blank"><img class="rep-photo" src="{{ case.report.photo.url }}" alt="Photo of the problem"></a>
+  {% endif %}
+
+  <ol class="steps">
+    <li class="done">Reported</li>
+    <li class="{% if case.step >= 1 %}done{% endif %}">Contractor assigned</li>
+    <li class="{% if case.step >= 2 %}done{% endif %}">Work in progress</li>
+    <li class="{% if case.step >= 3 %}done{% endif %}">Completed</li>
+  </ol>
+
+  {% if case.deadline %}
+  <p>Deadline: <strong>{{ case.deadline|date:"j M Y" }}</strong>
+    {% if case.status == 'completed' %}<span class="cd">Completed</span>
+    {% elif case.deadline < today %}<span class="cd bad">Overdue</span>
+    {% elif case.left == 0 %}<span class="cd warn">Due today</span>
+    {% else %}<span class="cd {% if case.left <= 2 %}warn{% endif %}">{{ case.left }} working day{{ case.left|pluralize }} left</span>
+    {% endif %}
+  </p>
+  {% endif %}
+
+  <h3>History</h3>
+  <ul class="timeline">
+    {% for log in case.auditlog_set.all %}
+    <li><span>{{ log.timestamp|date:"j M Y, H:i" }}</span>{{ log.action }}</li>
+    {% endfor %}
+  </ul>
+
+  {% if case.status == 'completed' %}
+  <h3>How was the repair?</h3>
+  {% if case.rating %}
+    <div class="stars-done">{% for i in "12345" %}{% if forloop.counter <= case.rating %}&#9733;{% else %}<span class="off">&#9733;</span>{% endif %}{% endfor %}</div>
+    {% if case.feedback %}<p class="muted">{{ case.feedback }}</p>{% endif %}
+    <p class="muted" style="margin:.2rem 0 0">Thank you for your feedback.</p>
+  {% else %}
+    <form class="fb" method="post" action="{% url 'case_feedback' case.id %}">
+      {% csrf_token %}
+      <div class="rate">
+        <input type="radio" id="r5-{{ case.id }}" name="rating" value="5"><label for="r5-{{ case.id }}" title="5">&#9733;</label>
+        <input type="radio" id="r4-{{ case.id }}" name="rating" value="4"><label for="r4-{{ case.id }}" title="4">&#9733;</label>
+        <input type="radio" id="r3-{{ case.id }}" name="rating" value="3"><label for="r3-{{ case.id }}" title="3">&#9733;</label>
+        <input type="radio" id="r2-{{ case.id }}" name="rating" value="2"><label for="r2-{{ case.id }}" title="2">&#9733;</label>
+        <input type="radio" id="r1-{{ case.id }}" name="rating" value="1"><label for="r1-{{ case.id }}" title="1">&#9733;</label>
+      </div>
+      <textarea name="feedback" placeholder="Optional comment"></textarea>
+      <button type="submit">Send feedback</button>
+    </form>
+  {% endif %}
+  {% endif %}
+
+  <div class="btn-row" style="margin-top:1rem"><a class="btn secondary sm" href="{% url 'my_report_pdf' case.id %}">Download a copy (PDF)</a></div>
+</section>
+{% empty %}
+<div class="panel narrow">
+  <h2>No reports yet</h2>
+  <p class="muted">When you report a repair it will show up here, with its progress.</p>
+  <div class="btn-row"><a class="btn primary" href="{% url 'report_create' %}">Report a repair</a></div>
+</div>
+{% endfor %}
+{% endblock %}

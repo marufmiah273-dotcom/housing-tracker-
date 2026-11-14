@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Terms and conditions{% endblock %}
+{% block content %}
+<h1>Terms and conditions</h1>
+<p class="lede">Please read these before you use the Repair Compliance Tracker.</p>
+<div class="panel" style="max-width:760px">
+  <h2 style="margin-top:0">1. Who can use this service</h2>
+  <p>This service is for tenants, housing officers, contractors and managers of [YOUR ORGANISATION NAME]. Use only the account you were given and keep your password private.</p>
+  <h2>2. Reporting a repair</h2>
+  <p>Give true and clear information. Photos should show the problem only. Do not upload pictures of people. If anyone is in danger, call the emergency services first.</p>
+  <h2>3. Deadlines</h2>
+  <p>Repairs are classed as emergency, significant or routine. Each class has a deadline counted in working days. Deadlines are targets set by the rule set in force and are not a legal promise.</p>
+  <h2>4. Your data</h2>
+  <p>We store your reports, photos and case history to deal with your repair. Every change to a case is recorded in an audit log. We do not sell your data. See the privacy notice: [ADD PRIVACY LINK].</p>
+  <h2>5. Contact</h2>
+  <p>Questions about these terms: [ADD CONTACT EMAIL].</p>
+  <div class="btn-row"><a class="btn primary" href="{% url 'login' %}">Back to log in</a></div>
+</div>
+{% endblock %}

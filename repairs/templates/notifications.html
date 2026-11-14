@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<style>
+.note-list{list-style:none;margin:0;padding:0;max-width:760px}
+.note{display:flex;gap:.9rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin-bottom:.7rem;box-shadow:var(--shadow)}
+.note.new{border-left:4px solid var(--brand2);background:var(--brand-soft)}
+.note .dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--line);margin-top:.5rem;flex:none}
+.note.new .dot{background:var(--brand2)}
+.note small{display:block;color:var(--muted)}
+</style>
+<a class="crumb" href="{% url 'home' %}">Back to home</a>
+<h1>Notifications</h1>
+<p class="lede">Updates about your reports and cases.</p>
+
+<ul class="note-list">
+{% for n in items %}
+  <li class="note {% if n.was_new %}new{% endif %}">
+    <span class="dot"></span>
+    <div>
+      {{ n.message }}
+      <small>{{ n.created_at|timesince }} ago{% if n.was_new %} &middot; new{% endif %}</small>
+    </div>
+  </li>
+{% empty %}
+  <li class="note"><span class="dot"></span><div>No notifications yet.</div></li>
+{% endfor %}
+</ul>
+{% endblock %}

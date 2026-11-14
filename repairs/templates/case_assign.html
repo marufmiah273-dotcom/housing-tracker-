@@ -1,8 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Assign case #{{ case.id }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'case_list' %}">Back to all cases</a>
 <h1>Assign case #{{ case.id }}</h1>
-<p>{{ case.report.description }} ({{ case.report.severity }})</p>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Assign</button>
-</form>
-<p><a href="{% url 'case_list' %}">Back</a></p>
+<p class="lede">Pick a contractor. They will see this case under My cases.</p>
+<div class="grid2">
+  <section class="panel {% if case.deadline < today and case.status != 'completed' %}late{% endif %}">
+    <h2>The problem</h2>
+    <dl>
+      <dt>Description</dt><dd>{{ case.report.description }}</dd>
+      <dt>Urgency</dt><dd><span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span></dd>
+      <dt>Deadline</dt><dd>{{ case.deadline|date:"j M Y" }}{% if case.deadline < today and case.status != 'completed' %} <span class="flag overdue">Overdue</span>{% endif %}</dd>
+      <dt>Status</dt><dd><span class="pill {{ case.status }}">{{ case.get_status_display }}</span></dd>
+    </dl>
+  </section>
+  <form class="panel" method="post">
+    {% csrf_token %}
+    <h2>Choose a contractor</h2>
+    {{ form.as_p }}
+    <div class="btn-row" style="margin-top:0">
+      <button type="submit">Assign contractor</button>
+      <a class="btn secondary" href="{% url 'case_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,5 +1,6 @@
-from django.db import models
+from django.conf import settings
 from django.contrib.auth.models import User
+from django.db import models
 
 
 class Report(models.Model):
@@ -34,6 +35,8 @@ class Case(models.Model):
         User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='assigned_cases'
     )
+    rating = models.PositiveSmallIntegerField(null=True, blank=True)
+    feedback = models.TextField(blank=True)
 
     def __str__(self):
         return f"Case for report #{self.report.id} ({self.status})"
@@ -72,3 +75,29 @@ class DeadlineRule(models.Model):
 
     def __str__(self):
         return f"{self.rule_set.name}: {self.severity} = {self.working_days} days"
+
+
+class Notification(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
+    case = models.ForeignKey('Case', null=True, blank=True, on_delete=models.CASCADE)
+    message = models.CharField(max_length=255)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user}: {self.message}'
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
+    phone = models.CharField(max_length=30, blank=True)
+    best_time = models.CharField(max_length=20, default='any')
+    access_note = models.TextField(blank=True)
+    email_updates = models.BooleanField(default=True)
+    app_alerts = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f'Profile of {self.user}'

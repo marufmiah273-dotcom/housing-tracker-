@@ -1,0 +1,122 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+<style>
+.adm-quick{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 1.25rem}
+.adm-quick a{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:999px;border:1px solid var(--border-color);background:var(--body-bg);color:var(--body-fg);font-weight:600;font-size:.9rem}
+.adm-quick a.main{background:linear-gradient(180deg,#26747c,var(--button-bg));color:#fff;border-color:transparent}
+.adm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin:0 0 1.5rem;clear:both}
+.adm-grid>*{min-width:0}
+.adm-chart{background:var(--body-bg);border:1px solid var(--hairline-color);border-radius:16px;box-shadow:var(--shadow);padding:1rem 1.25rem 1.2rem}
+.adm-chart h2{margin:0 0 .8rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--soft-ink);font-family:"Segoe UI",system-ui,sans-serif}
+.adm-donut-wrap{display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap}
+.adm-donut{width:130px;height:130px;border-radius:50%;position:relative;flex:none}
+.adm-donut::after{content:attr(data-total);position:absolute;inset:24px;border-radius:50%;background:var(--body-bg);display:flex;align-items:center;justify-content:center;font:600 1.6rem Bahnschrift,"Segoe UI",sans-serif;color:var(--body-fg)}
+.adm-legend{list-style:none;margin:0;padding:0;flex:1;min-width:130px}
+.adm-legend li{display:flex;align-items:center;gap:.5rem;padding:.2rem 0}
+.adm-legend i{width:.7rem;height:.7rem;border-radius:3px;flex:none}
+.adm-legend b{margin-left:auto}
+.adm-bars{display:flex;align-items:flex-end;gap:5px;height:130px}
+.adm-bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.adm-bars span{width:100%;border-radius:6px 6px 2px 2px;background:var(--primary);min-height:3px}
+.adm-bars em{font-style:normal;font-size:.68rem;color:var(--body-quiet-color);margin-top:.3rem;white-space:nowrap;width:0;display:flex;justify-content:center}
+.adm-bars div:not(:nth-child(odd)) em{visibility:hidden}
+.adm-bar-row{display:grid;grid-template-columns:100px 1fr 28px;gap:.8rem;align-items:center;padding:.4rem 0}
+.adm-bar-row b{text-align:right}
+.adm-bar{appearance:none;-webkit-appearance:none;width:100%;height:.7rem;border:0;border-radius:999px;background:var(--hairline-color);overflow:hidden}
+.adm-bar::-webkit-progress-bar{background:var(--hairline-color)}
+.adm-bar::-webkit-progress-value{background:var(--primary);border-radius:999px}
+.adm-bar::-moz-progress-bar{background:var(--primary)}
+.adm-table{width:100%;border-collapse:collapse}
+.adm-table th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--body-quiet-color);padding:.5rem .6rem;border-bottom:1px solid var(--hairline-color)}
+.adm-table td{padding:.65rem .6rem;border-bottom:1px solid var(--hairline-color)}
+.adm-table tr:last-child td{border-bottom:0}
+.adm-section{margin:2rem 0 .8rem;font-size:1.1rem}
+</style>
+
+{% if repair_stats %}
+<div class="adm-quick">
+  <a class="main" href="{% url 'admin:repairs_case_add' %}">+ New case</a>
+  <a href="{% url 'admin:auth_user_add' %}">+ New user</a>
+  <a href="{% url 'admin:repairs_ruleset_changelist' %}">Rule sets</a>
+  <a href="{% url 'admin:repairs_auditlog_changelist' %}">Audit log</a>
+</div>
+
+<div class="adm-stats">
+  <div class="adm-stat"><b>{{ repair_stats.total }}</b>Total cases</div>
+  <div class="adm-stat"><b>{{ repair_stats.open }}</b>Open</div>
+  <div class="adm-stat bad"><b>{{ repair_stats.overdue }}</b>Overdue</div>
+  <div class="adm-stat ok"><b>{{ repair_stats.on_track }}%</b>On track</div>
+  <div class="adm-stat"><b>{{ repair_stats.reports_7d }}</b>New reports (7 days)</div>
+  <div class="adm-stat"><b>{{ repair_stats.users }}</b>Users</div>
+</div>
+
+<div class="adm-grid">
+  <div class="adm-chart">
+    <h2>Cases by status</h2>
+    <div class="adm-donut-wrap">
+      <div class="adm-donut" data-total="{{ repair_stats.total }}" style="background:{{ repair_stats.donut }}"></div>
+      <ul class="adm-legend">
+        {% for item in repair_stats.legend %}
+        <li><i style="background:{{ item.color }}"></i>{{ item.label }}<b>{{ item.count }}</b></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="adm-chart">
+    <h2>New reports, last 14 days</h2>
+    <div class="adm-bars">
+      {% for d in repair_stats.daily %}
+      <div title="{{ d.label }}: {{ d.count }}"><span style="height:{{ d.pct }}%"></span><em>{{ d.label }}</em></div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="adm-chart">
+    <h2>Cases by urgency</h2>
+    {% for label, count in repair_stats.by_urgency %}
+    <div class="adm-bar-row"><span>{{ label }}</span><progress class="adm-bar" value="{{ count }}" max="{{ repair_stats.total|default:1 }}"></progress><b>{{ count }}</b></div>
+    {% endfor %}
+  </div>
+</div>
+
+<h2 class="adm-section">Needs attention</h2>
+<div class="adm-chart" style="padding:.5rem 1rem">
+  <table class="adm-table">
+    <thead><tr><th>Case</th><th>Problem</th><th>Urgency</th><th>Contractor</th><th>Late by</th><th></th></tr></thead>
+    <tbody>
+    {% for case in repair_stats.overdue_cases %}
+      <tr>
+        <td>#{{ case.id }}</td>
+        <td>{{ case.report.description|truncatechars:50 }}</td>
+        <td><span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span></td>
+        <td>{{ case.contractor.username|default:"Not assigned" }}</td>
+        <td><span class="flag overdue">{{ case.days_late }} day{{ case.days_late|pluralize }}</span></td>
+        <td><a href="{% url 'admin:repairs_case_change' case.id %}">Open</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" style="padding:1.2rem;text-align:center">Nothing is overdue. Good work.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="adm-section">Manage data</h2>
+{% endif %}
+{{ block.super }}
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+  <div class="module">
+    <h2>Recent audit log</h2>
+    {% for log in recent_logs %}
+    <div class="logrow">
+      <b>{{ log.user.username|default:"Deleted user" }}</b>: {{ log.action }}
+      <small>Case #{{ log.case_id }} &middot; {{ log.timestamp|timesince }} ago</small>
+    </div>
+    {% empty %}
+    <div class="logrow">Nothing yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

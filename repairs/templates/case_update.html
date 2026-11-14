@@ -1,8 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Update case #{{ case.id }}{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'my_cases' %}">Back to my cases</a>
 <h1>Update case #{{ case.id }}</h1>
-<p>{{ case.report.description }} (current status: {{ case.status }})</p>
-<form method="post">
+<p class="lede">{{ case.report.description }}</p>
+<form class="panel narrow" method="post">
   {% csrf_token %}
+  <p>Current status: <span class="pill {{ case.status }}">{{ case.get_status_display }}</span></p>
   {{ form.as_p }}
-  <button type="submit">Update</button>
+  <div class="btn-row" style="margin-top:0">
+    <button type="submit">Save status</button>
+    <a class="btn secondary" href="{% url 'my_cases' %}">Cancel</a>
+  </div>
 </form>
-<p><a href="{% url 'my_cases' %}">Back</a></p>
+{% endblock %}

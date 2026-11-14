@@ -1,6 +1,57 @@
-<h1>Login</h1>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Log in</button>
-</form>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in | Repair Compliance Tracker</title>
+<style>
+:root{--ink:#16222e;--muted:#5b6770;--brand:#1d5c63;--brand-dark:#14454b;--red:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;font:16px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.side{background:var(--ink);color:#fff;padding:3rem;display:flex;flex-direction:column;justify-content:center;border-right:6px solid var(--brand)}
+.side h1{font:600 2.2rem/1.15 Bahnschrift,"Segoe UI",sans-serif;margin:0 0 1rem}
+.side p{color:#c9d3d8;max-width:34ch;margin:0 0 1.5rem}
+.side ul{margin:0;padding:0;list-style:none;color:#c9d3d8}
+.side li{padding:.35rem 0 .35rem 1.4rem;position:relative}
+.side li::before{content:"";position:absolute;left:0;top:.9rem;width:.6rem;height:.6rem;border-radius:50%;background:#4fa3ab}
+.form{background:#f3f5f4;display:flex;align-items:center;justify-content:center;padding:2rem}
+form{width:100%;max-width:380px;background:#fff;border:1px solid #d3dad9;border-radius:10px;padding:2rem}
+h2{font:600 1.5rem Bahnschrift,"Segoe UI",sans-serif;margin:0 0 1.25rem}
+label{display:block;margin-bottom:.25rem;font-weight:600}
+input[type=text],input[type=password]{width:100%;padding:.65rem .75rem;border:1px solid #9fb0b0;border-radius:8px;font:inherit;margin-bottom:1rem}
+.err{background:#fbeceb;color:var(--red);padding:.6rem .8rem;border-radius:8px;margin-bottom:1rem;font-weight:600}
+.terms{display:flex;gap:.6rem;align-items:flex-start;margin:.25rem 0 1.25rem;font-weight:400}
+.terms input{margin-top:.35rem;width:1.1rem;height:1.1rem}
+button{width:100%;padding:.8rem;border:0;border-radius:8px;background:var(--brand);color:#fff;font:600 1rem "Segoe UI",system-ui,sans-serif;cursor:pointer}
+button:hover{background:var(--brand-dark)}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid #7fb3b9;outline-offset:2px}
+@media(max-width:760px){body{grid-template-columns:1fr}.side{padding:2rem;border-right:0;border-bottom:6px solid var(--brand)}}
+</style>
+</head>
+<body>
+<section class="side">
+  <h1>Repair Compliance Tracker</h1>
+  <p>Report repairs, track deadlines and keep every case on time.</p>
+  <ul>
+    <li>Tenants report problems with photos</li>
+    <li>Officers assign contractors</li>
+    <li>Managers see late work at a glance</li>
+  </ul>
+</section>
+<section class="form">
+  <form method="post">
+    {% csrf_token %}
+    <h2>Log in</h2>
+    {% if form.errors %}<div class="err">Wrong username or password. Please try again.</div>{% endif %}
+    <label for="id_username">Username</label>
+    <input type="text" name="username" id="id_username" autocomplete="username" autofocus required>
+    <label for="id_password">Password</label>
+    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    <label class="terms"><input type="checkbox" required><span>I agree to the <a href="{% url 'terms' %}">terms and conditions</a>.</span></label>
+    <button type="submit">Log in</button>
+    <input type="hidden" name="next" value="{{ next }}">
+  </form>
+</section>
+</body>
+</html>

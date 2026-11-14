@@ -1,28 +1,41 @@
+{% extends "base.html" %}
+{% block title %}All cases{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'home' %}">Back to home</a>
 <h1>All cases</h1>
-<table border="1" cellpadding="6">
-  <tr>
-    <th>Case</th>
-    <th>Description</th>
-    <th>Severity</th>
-    <th>Status</th>
-    <th>Contractor</th>
-    <th>Deadline</th>
-    <th>Alert</th>
-    <th>Action</th>
-  </tr>
+<p class="lede">Soonest deadline first. Late cases are highlighted.</p>
+<div class="toolbar">
+  <input type="text" class="search" data-filter="#cases" placeholder="Search cases, e.g. lock, emergency, contractor1">
+</div>
+<div class="table-wrap">
+<table id="cases">
+  <thead>
+    <tr><th>Case</th><th>Problem</th><th>Urgency</th><th>Status</th><th>Contractor</th><th>Deadline</th><th>Alert</th><th></th></tr>
+  </thead>
+  <tbody>
   {% for case in cases %}
-  <tr>
-    <td>#{{ case.id }}</td>
-    <td>{{ case.report.description }}</td>
-    <td>{{ case.report.severity }}</td>
-    <td>{{ case.status }}</td>
-    <td>{{ case.contractor.username|default:"-" }}</td>
-    <td>{{ case.deadline }}</td>
-    <td><strong>{{ case.alert }}</strong></td>
-    <td><a href="{% url 'case_assign' case.id %}">Assign</a></td>
-  </tr>
+    {% if case.deadline < today and case.status != 'completed' %}
+    <tr class="overdue">
+    {% else %}
+    <tr>
+    {% endif %}
+      <td>#{{ case.id }}</td>
+      <td>{{ case.report.description|truncatechars:55 }}</td>
+      <td><span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span></td>
+      <td><span class="pill {{ case.status }}">{{ case.get_status_display }}</span></td>
+      <td>{{ case.contractor.username|default:"Not assigned" }}</td>
+      <td>{{ case.deadline|date:"j M Y" }}</td>
+      <td>{% if case.deadline < today and case.status != 'completed' %}<span class="flag overdue">Overdue</span>{% endif %}</td>
+      <td>
+        {% if case.status != 'completed' %}
+        <a class="btn {% if case.contractor %}secondary{% else %}primary{% endif %} sm" href="{% url 'case_assign' case.id %}">{% if case.contractor %}Reassign{% else %}Assign{% endif %}</a>
+        {% endif %}
+      </td>
+    </tr>
   {% empty %}
-  <tr><td colspan="8">No cases yet.</td></tr>
+    <tr><td colspan="8" class="empty">No cases yet.</td></tr>
   {% endfor %}
+  </tbody>
 </table>
-<p><a href="{% url 'home' %}">Back</a></p>
+</div>
+{% endblock %}

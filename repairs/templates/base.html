@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Home{% endblock %} | Repair Compliance Tracker</title>
+<script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<style>
+:root{--bg:#f4f7f7;--surface:#fff;--surface2:#f8fbfa;--ink:#0f1c26;--muted:#5b6770;--line:#e1e8e7;--brand:#1d5c63;--brand2:#26747c;--brand-soft:#e3f1f0;--brand-ink:#1d5c63;--red:#b3261e;--red-bg:#fbeceb;--amber:#9a5b00;--amber-bg:#fdf3e1;--green:#2e7d4f;--blue:#2b5fa8;--violet:#6b4fa0;--shadow:0 1px 2px rgba(15,28,38,.05),0 14px 30px -20px rgba(15,28,38,.25);--side:#0f1c26;--field:#cfd9d8}
+[data-theme=dark]{--bg:#0d1418;--surface:#151f25;--surface2:#1a262d;--ink:#e8f0f2;--muted:#9fb0b6;--line:#26343b;--brand:#278089;--brand2:#2f8d96;--brand-soft:#173238;--brand-ink:#7fd0d8;--red:#ff8a80;--red-bg:rgba(179,38,30,.22);--amber:#f3b44f;--amber-bg:rgba(217,138,0,.18);--green:#3fa86a;--blue:#4a86d8;--violet:#9378d0;--shadow:0 1px 2px rgba(0,0,0,.4);--side:#091014;--field:#35464e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+h1,h2,.brand,.stat b{font-family:Bahnschrift,"Segoe UI",system-ui,sans-serif}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4rem;letter-spacing:-.01em}
+h2{font-size:1.1rem;margin:2rem 0 .7rem}
+a{color:var(--brand-ink)}
+:focus-visible{outline:3px solid #7fb3b9;outline-offset:2px}
+
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.shell.anon{display:block}
+.side{background:var(--side);color:#c9d3d8;padding:1.25rem 1rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:.2rem}
+.brand{display:flex;align-items:center;gap:.65rem;padding:.25rem .5rem 1.25rem;color:#fff;text-decoration:none;font-size:1.05rem;font-weight:600;line-height:1.2}
+.mark{flex:none;width:2.2rem;height:2.2rem;border-radius:10px;background:linear-gradient(135deg,#2a8089,#14454b);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600}
+.navlabel{padding:.6rem .6rem .3rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:#7d8f99}
+.nav a{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;border-radius:10px;color:#c9d3d8;text-decoration:none;font-weight:500}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav a.active{background:rgba(127,208,216,.16);color:#fff}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side .grow{flex:1}
+.me{display:flex;align-items:center;gap:.6rem;padding:.7rem;border-radius:12px;background:rgba(255,255,255,.06);margin-bottom:.5rem}
+.avatar{flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:#2a8089;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;text-transform:uppercase}
+.me b{display:block;color:#fff;font-size:.93rem;line-height:1.2}
+.me small{color:#9fb0b6}
+.side-actions{display:flex;gap:.5rem}
+.side-actions form{flex:none}
+.side-actions .theme-btn{flex:1}
+.side button,.anonbar button{white-space:nowrap}
+.side button,.anonbar button{width:100%;padding:.45rem .6rem;border-radius:9px;border:1px solid #33454f;background:transparent;color:#dbe5e8;font:600 .85rem "Segoe UI",sans-serif;cursor:pointer}
+.side button:hover,.anonbar button:hover{background:rgba(255,255,255,.08)}
+.anonbar{display:flex;align-items:center;gap:1rem;background:var(--side);padding:.8rem 1.5rem}
+.anonbar .brand{padding:0;margin-right:auto}
+.anonbar button{width:auto;padding:.4rem .9rem}
+
+main{max-width:1240px;margin:0 auto;padding:2.2rem 1.75rem 4rem;min-width:0}
+.lede{margin:0 0 1.5rem;max-width:62ch;color:var(--muted)}
+.crumb{display:inline-block;margin-bottom:.4rem;font-size:.92rem;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow)}
+.panel h2{margin-top:0}
+.panel.late{border-left:4px solid var(--red)}
+.narrow{max-width:540px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;align-items:start}
+form p{margin:0 0 1rem}
+label{display:block;margin-bottom:.3rem;font-weight:600;font-size:.93rem}
+input[type=text],input[type=password],input[type=email],select,textarea{width:100%;padding:.65rem .8rem;border:1px solid var(--field);border-radius:11px;background:var(--surface);font:inherit;color:inherit}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--brand2);box-shadow:0 0 0 4px rgba(38,116,124,.2)}
+textarea{min-height:7rem}
+input[type=file]{width:100%;padding:.6rem;border:1px dashed var(--field);border-radius:11px;background:var(--surface2);color:inherit}
+.helptext{display:block;margin-top:.25rem;color:var(--muted);font-size:.88rem}
+.errorlist{margin:0 0 .5rem;padding:0;list-style:none;color:var(--red);font-weight:600}
+main button{padding:.65rem 1.2rem;border:0;border-radius:11px;background:linear-gradient(180deg,var(--brand2),var(--brand));color:#fff;font:600 1rem "Segoe UI",sans-serif;cursor:pointer;box-shadow:0 10px 18px -12px rgba(29,92,99,.9)}
+main button:hover{filter:brightness(.92)}
+.btn{display:inline-block;padding:.6rem 1.1rem;border-radius:11px;font-weight:600;text-decoration:none;border:1px solid transparent}
+a.btn.primary{background:linear-gradient(180deg,var(--brand2),var(--brand));color:#fff;box-shadow:0 10px 18px -12px rgba(29,92,99,.9)}
+a.btn.primary:hover{filter:brightness(.92)}
+a.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--field)}
+a.btn.secondary:hover{background:var(--surface2)}
+.btn.sm{padding:.3rem .85rem;font-size:.88rem;border-radius:9px;box-shadow:none}
+.btn-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem}
+
+.actions{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.actions li{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
+.actions li:hover{transform:translateY(-2px);border-color:var(--brand2)}
+.actions a{display:block;padding:1.25rem;color:var(--ink);text-decoration:none}
+.actions strong{display:block;color:var(--brand-ink);font-size:1.05rem}
+.actions span{color:var(--muted);font-size:.93rem}
+
+.toolbar{display:flex;gap:.75rem;margin-bottom:1rem}
+.search{max-width:360px}
+.table-wrap,table#cases{background:var(--surface)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+table{width:100%;min-width:820px;border-collapse:collapse;font-size:.95rem}
+th{padding:.75rem 1rem;border-bottom:1px solid var(--line);text-align:left;font-weight:700;color:var(--muted);white-space:nowrap;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;background:var(--surface2)}
+td{padding:.85rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface2)}
+tbody td:first-child{border-left:4px solid transparent}
+tr.overdue td{background:var(--red-bg)}
+tr.overdue td:first-child{border-left-color:var(--red)}
+tr.atrisk td{background:var(--amber-bg)}
+tr.atrisk td:first-child{border-left-color:#d98a00}
+.empty{padding:2rem;text-align:center;color:var(--muted)}
+.pill{display:inline-block;padding:.12rem .65rem;border-radius:999px;background:#5b6770;color:#fff;font-size:.8rem;font-weight:600;white-space:nowrap}
+.pill.assigned{background:var(--blue)}
+.pill.in_progress{background:var(--violet)}
+.pill.completed{background:var(--green)}
+.sev{white-space:nowrap}
+.sev::before{content:"";display:inline-block;width:.6rem;height:.6rem;margin-right:.4rem;border-radius:50%;background:var(--muted)}
+.sev.emergency{color:var(--red);font-weight:600}
+.sev.emergency::before{background:var(--red)}
+.sev.significant::before{background:#d98a00}
+.flag{font-weight:700}
+.flag.overdue{color:var(--red)}
+.flag.atrisk{color:var(--amber)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--brand2);border-radius:16px;padding:1.1rem 1.2rem;color:var(--muted);box-shadow:var(--shadow)}
+.stat b{display:block;font-size:2.4rem;line-height:1.1;color:var(--ink)}
+.stat.bad{border-top-color:var(--red)}.stat.bad b{color:var(--red)}
+.stat.warn{border-top-color:#d98a00}.stat.warn b{color:var(--amber)}
+.bar-row{display:grid;grid-template-columns:110px 1fr 36px;gap:1rem;align-items:center;padding:.35rem 0}
+.bar-row b{text-align:right}
+progress.bar{appearance:none;-webkit-appearance:none;width:100%;height:.7rem;border:0;border-radius:999px;background:var(--line);overflow:hidden}
+progress.bar::-webkit-progress-bar{background:var(--line)}
+progress.bar::-webkit-progress-value{background:var(--brand2);border-radius:999px}
+progress.bar::-moz-progress-bar{background:var(--brand2)}
+
+dl{margin:0}
+dt{color:var(--muted);font-size:.85rem}
+dd{margin:0 0 1rem}
+.ok-mark{width:3.2rem;height:3.2rem;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:1rem}
+.muted{color:var(--muted)}
+.back{display:inline-block;margin-top:1.25rem}
+.inline{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0;padding:0;list-style:none}
+
+@media(max-width:860px){
+  .shell{display:block}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.8rem 1rem}
+  .brand{padding:0;margin-right:auto}
+  .nav{display:flex;flex-wrap:wrap;gap:.25rem;width:100%;order:3}
+  .navlabel,.me,.side .grow{display:none}
+  .side-actions{order:2}
+  main{padding:1.5rem 1rem 3rem}
+  .bar-row{grid-template-columns:90px 1fr 30px}
+}
+</style>
+</head>
+<body>
+<div class="shell{% if not user.is_authenticated %} anon{% endif %}">
+{% if user.is_authenticated %}
+  <aside class="side">
+    <a class="brand" href="{% url 'home' %}"><span class="mark">R</span><span>Repair<br>Compliance Tracker</span></a>
+    <nav class="nav">
+      <div class="navlabel">Menu</div>
+      <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</a>
+      <a href="{% url 'report_create' %}" class="{% if request.resolver_match.url_name == 'report_create' or request.resolver_match.url_name == 'report_done' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Report a repair</a>
+      <a href="{% url 'my_reports' %}" class="{% if request.resolver_match.url_name == 'my_reports' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/></svg>My reports</a>
+      <a href="{% url 'notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>Notifications{% if notif_count %}<span style="margin-left:auto;background:var(--red);color:#fff;border-radius:999px;padding:0 .5rem;font-size:.75rem;font-weight:700">{{ notif_count }}</span>{% endif %}</a>
+      <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>My profile</a>
+      {% if nav_staff %}
+      <a href="{% url 'case_list' %}" class="{% if request.resolver_match.url_name == 'case_list' or request.resolver_match.url_name == 'case_assign' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All cases</a>
+      {% endif %}
+      {% if nav_contractor %}
+      <a href="{% url 'my_cases' %}" class="{% if request.resolver_match.url_name == 'my_cases' or request.resolver_match.url_name == 'case_update' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>My cases</a>
+      {% endif %}
+      {% if nav_manager %}
+      <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>Dashboard</a>
+      {% endif %}
+      {% if user.is_staff %}
+      <div class="navlabel">Staff</div>
+      <a href="/admin/"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Admin</a>
+      {% endif %}
+    </nav>
+    <div class="grow"></div>
+    <div class="me">
+      <span class="avatar">{{ user.username|slice:":1" }}</span>
+      <span><b>{{ user.username }}</b><small>{% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}No role{% endfor %}</small></span>
+    </div>
+    <div class="side-actions">
+      <button type="button" class="theme-btn">Dark mode</button>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    </div>
+  </aside>
+{% else %}
+  <div class="anonbar">
+    <a class="brand" href="{% url 'login' %}"><span class="mark">R</span><span>Repair Compliance Tracker</span></a>
+    <button type="button" class="theme-btn">Dark mode</button>
+  </div>
+{% endif %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+(function(){
+  function label(){var d=document.documentElement.dataset.theme==='dark';document.querySelectorAll('.theme-btn').forEach(function(b){b.textContent=d?'Light mode':'Dark mode'})}
+  label();
+  document.querySelectorAll('.theme-btn').forEach(function(b){b.addEventListener('click',function(){
+    var t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}label()})});
+  document.querySelectorAll('input[data-filter]').forEach(function(i){i.addEventListener('input',function(){
+    var q=i.value.toLowerCase();
+    document.querySelectorAll(i.dataset.filter+' tbody tr').forEach(function(r){r.hidden=!!q&&r.textContent.toLowerCase().indexOf(q)<0})})});
+})();
+</script>
+</body>
+</html>

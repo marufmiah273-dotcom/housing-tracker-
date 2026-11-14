@@ -1,7 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Report a repair{% endblock %}
+{% block content %}
+<a class="crumb" href="{% url 'home' %}">Back to home</a>
 <h1>Report a repair</h1>
-<form method="post" enctype="multipart/form-data">
+<p class="lede">Describe the problem. Emergencies get the shortest deadline.</p>
+<form class="panel narrow" method="post" enctype="multipart/form-data">
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Submit report</button>
+  <div id="emergency-box" hidden style="background:var(--red-bg);border:1px solid var(--red);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem">
+    <strong style="color:var(--red)">Emergency?</strong>
+    <p style="margin:.3rem 0 0">If you smell gas, see sparks, or there is flooding, leave the property and call <b>999</b> (gas leak: <b>0800 111 999</b>) before sending this report.</p>
+  </div>
+  <div class="btn-row" style="margin-top:0">
+    <button type="submit">Send report</button>
+    <a class="btn secondary" href="{% url 'home' %}">Cancel</a>
+  </div>
 </form>
-<p><a href="{% url 'home' %}">Back</a></p>
+<script>
+(function(){
+  var s=document.getElementById('id_severity'),b=document.getElementById('emergency-box');
+  if(!s||!b)return;
+  function u(){b.hidden=s.value!=='emergency'}
+  s.addEventListener('change',u);u();
+})();
+</script>
+{% endblock %}

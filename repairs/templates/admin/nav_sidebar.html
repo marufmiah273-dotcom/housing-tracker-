@@ -1,0 +1,42 @@
+<button class="sticky toggle-nav-sidebar" id="toggle-nav-sidebar" aria-label="Toggle navigation"></button>
+<nav class="sticky pro-nav" id="nav-sidebar" aria-label="Sidebar">
+  <div class="nav-label">Overview</div>
+  <a href="{% url 'admin:index' %}" class="{% if request.path == '/admin/' %}active{% endif %}"><svg viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>Dashboard</a>
+
+  <div class="nav-label">Repairs</div>
+  <a href="{% url 'admin:repairs_case_changelist' %}" class="{% if '/repairs/case/' in request.path %}active{% endif %}"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Cases</a>
+  <a href="{% url 'admin:repairs_report_changelist' %}" class="{% if '/repairs/report/' in request.path %}active{% endif %}"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/></svg>Reports</a>
+  <a href="{% url 'admin:repairs_auditlog_changelist' %}" class="{% if '/repairs/auditlog/' in request.path %}active{% endif %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Audit log</a>
+  <a href="{% url 'admin:repairs_ruleset_changelist' %}" class="{% if '/repairs/ruleset/' in request.path %}active{% endif %}"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Rule sets</a>
+
+  <div class="nav-label">People</div>
+  <a href="{% url 'admin:auth_user_changelist' %}" class="{% if '/auth/user/' in request.path %}active{% endif %}"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Users</a>
+  <a href="{% url 'admin:auth_group_changelist' %}" class="{% if '/auth/group/' in request.path %}active{% endif %}"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2 1.3-4 4-4s2 2 2 4"/></svg>Groups</a>
+
+  <div class="nav-label">Shortcuts</div>
+  <a href="/"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Back to tracker</a>
+</nav>
+<script>
+(function(){
+  var main=document.getElementById('main');
+  var btn=document.getElementById('toggle-nav-sidebar');
+  if(!main||!btn)return;
+  var open='true';
+  try{var s=localStorage.getItem('django.admin.navSidebarIsOpen');if(s!==null)open=s}catch(e){}
+  main.className=open==='true'?'main shifted':'main';
+  btn.addEventListener('click',function(){
+    open=open==='true'?'false':'true';
+    main.className=open==='true'?'main shifted':'main';
+    try{localStorage.setItem('django.admin.navSidebarIsOpen',open)}catch(e){}
+  });
+})();
+</script>
+<style>
+nav#nav-sidebar.pro-nav{background:#0f1c26;border:0;border-radius:0;box-shadow:none;padding:1rem .75rem;overflow:auto}
+html[data-theme="dark"] nav#nav-sidebar.pro-nav{background:#091014}
+nav#nav-sidebar.pro-nav .nav-label{padding:1rem .75rem .35rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7d8f99}
+nav#nav-sidebar.pro-nav a{background:transparent;display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;border-radius:10px;color:#c9d3d8;font-weight:500;text-decoration:none}
+nav#nav-sidebar.pro-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav#nav-sidebar.pro-nav a.active{background:rgba(127,208,216,.16);color:#fff}
+nav#nav-sidebar.pro-nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>

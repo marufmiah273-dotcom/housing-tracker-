@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<style>
+.sw{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border:0}
+.sw small{display:block;color:var(--muted)}
+.tg{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;border:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.tg:checked{background:var(--brand2)}
+.tg:checked::after{left:23px}
+.av{width:4rem;height:4rem;border-radius:50%;background:var(--brand2);color:#fff;display:flex;align-items:center;justify-content:center;font:600 1.6rem Bahnschrift,sans-serif;text-transform:uppercase}
+.prow{display:flex;gap:1rem;align-items:center;margin-bottom:1rem}
+.saved{background:var(--brand-soft);border:1px solid var(--brand2);border-radius:12px;padding:.6rem 1rem;margin-bottom:1rem;font-weight:600}
+</style>
+<a class="crumb" href="{% url 'home' %}">Back to home</a>
+<h1>My profile</h1>
+<p class="lede">Your contact details help the contractor reach you.</p>
+{% if saved %}<div class="saved">Saved.</div>{% endif %}
+<form method="post">
+{% csrf_token %}
+<div class="grid2">
+  <div class="panel">
+    <div class="prow"><span class="av">{{ user.username|slice:":1" }}</span><div><strong>{{ user.username }}</strong><br><span class="muted">{% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}No role{% endfor %}</span></div></div>
+    <p><label for="email">Email</label><input type="email" id="email" name="email" value="{{ user.email }}"></p>
+    <p><label for="phone">Phone number</label><input type="text" id="phone" name="phone" value="{{ prof.phone }}"></p>
+    <p><label for="best_time">Best time to visit</label>
+      <select id="best_time" name="best_time">
+        <option value="morning" {% if prof.best_time == 'morning' %}selected{% endif %}>Morning (8am to 12pm)</option>
+        <option value="afternoon" {% if prof.best_time == 'afternoon' %}selected{% endif %}>Afternoon (12pm to 5pm)</option>
+        <option value="any" {% if prof.best_time == 'any' %}selected{% endif %}>Any time</option>
+      </select></p>
+    <p><label for="access_note">Access note for the contractor</label><textarea id="access_note" name="access_note" style="min-height:4rem">{{ prof.access_note }}</textarea></p>
+    <button type="submit">Save changes</button>
+  </div>
+  <div class="panel"><h2>Notifications</h2>
+    <div class="sw"><div>Email me about updates<small>Assigned, in progress, completed</small></div><input class="tg" type="checkbox" name="email_updates" {% if prof.email_updates %}checked{% endif %}></div>
+    <div class="sw"><div>Show alerts in the app<small>The bell in the menu</small></div><input class="tg" type="checkbox" name="app_alerts" {% if prof.app_alerts %}checked{% endif %}></div>
+  </div>
+</div>
+</form>
+{% endblock %}
