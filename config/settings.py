@@ -110,7 +110,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# UK time: repair deadlines are counted in UK working days (Awaab's Law and
+# the Scottish Right to Repair rules), so "today" must be the UK date.
+TIME_ZONE = 'Europe/London'
 
 USE_I18N = True
 

@@ -7,10 +7,17 @@
 <form class="panel narrow" method="post">
   {% csrf_token %}
   <p>Current status: <span class="pill {{ case.status }}">{{ case.get_status_display }}</span></p>
+  {% if allowed %}
   {{ form.as_p }}
+  <p class="muted">Repairs move from Assigned to In Progress to Completed. The completion time is recorded automatically.</p>
   <div class="btn-row" style="margin-top:0">
     <button type="submit">Save status</button>
     <a class="btn secondary" href="{% url 'my_cases' %}">Cancel</a>
   </div>
+  {% else %}
+  {{ form.errors }}
+  <p class="muted">There is no further status change for this case.</p>
+  <a class="btn secondary" href="{% url 'my_cases' %}">Back to my cases</a>
+  {% endif %}
 </form>
 {% endblock %}

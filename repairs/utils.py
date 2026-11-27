@@ -1,11 +1,11 @@
-from datetime import date, timedelta
+from datetime import date
+
+from . import deadlines
 
 
-def add_working_days(start: date, days: int) -> date:
-    current = start
-    added = 0
-    while added < days:
-        current += timedelta(days=1)
-        if current.weekday() < 5:  # 0-4 = Mon-Fri
-            added += 1
-    return current
+def add_working_days(start: date, days: int, holidays=()) -> date:
+    """Kept for existing code: the logic now lives in repairs/deadlines.py.
+
+    Without `holidays` it behaves exactly as before (skips weekends only).
+    """
+    return deadlines.add_working_days(start, days, holidays)

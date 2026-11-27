@@ -1,21 +1,22 @@
+import csv
 from datetime import date, timedelta
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Prefetch
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.http import require_POST
 
-from .forms import AssignForm, ReportForm, StatusForm
-from .models import Case, AuditLog, Notification, RuleSet
+from . import compliance, workflow
+from .forms import AssignForm, DashboardFilterForm, ReportForm, StatusForm
+from .models import Case, AuditLog, DeadlineRule, Notification, RuleSet
 from .notifications import notify_assigned, notify_report_submitted
-from .utils import add_working_days
 
 # Fallback: kono active rule set na thakle ei number gulo use hobe
-DEADLINE_DAYS = {
-    'emergency': 1,
-    'significant': 5,
-    'routine': 10,
-}
+# (the numbers now live in compliance.py; this name is kept for older code)
+DEADLINE_DAYS = compliance.FALLBACK_WORKING_DAYS
 
 # Deadline eto working day er moddhe hole "at risk"
 AT_RISK_DAYS = 2
@@ -24,11 +25,12 @@ STATUS_STEPS = ['reported', 'assigned', 'in_progress', 'completed']
 
 
 def get_deadline_days(severity):
+    """Number in the rule for this severity (hours or working days)."""
     rule_set = RuleSet.objects.filter(is_active=True).first()
     if rule_set:
         rule = rule_set.deadline_rules.filter(severity=severity).first()
         if rule:
-            return rule.working_days
+            return rule.period
     return DEADLINE_DAYS[severity]
 
 
@@ -37,6 +39,8 @@ def user_in_groups(user, names):
 
 
 def get_alert(case, today, risk_date):
+    """Date-only alert, kept for the send_alerts command and older tests.
+    Pages now use compliance.case_state(), which also handles hourly deadlines."""
     if case.status == 'completed' or case.deadline is None:
         return ''
     if case.deadline < today:
@@ -95,10 +99,12 @@ def report_create(request):
             report.tenant = request.user
             report.save()
 
-            days = get_deadline_days(report.severity)
-            case = Case.objects.create(
-                report=report,
-                deadline=add_working_days(date.today(), days),
+            # The deadline comes from the active England/Scotland rule set
+            # (see compliance.py) and is recorded in the deadline history.
+            case = compliance.assign_deadline(
+                Case(report=report),
+                reason='Deadline set when the report was submitted',
+                user=request.user,
             )
             AuditLog.objects.create(
                 case=case,
@@ -197,36 +203,37 @@ def profile(request):
 def case_list(request):
     if not user_in_groups(request.user, ['Housing Officer', 'Manager']):
         raise PermissionDenied
-    today = date.today()
-    risk_date = add_working_days(today, AT_RISK_DAYS)
-    cases = list(Case.objects.select_related('report', 'contractor').order_by('deadline'))
-    for case in cases:
-        case.alert = get_alert(case, today, risk_date)
-    return render(request, 'case_list.html', {'cases': cases})
+    cases = list(Case.objects.select_related('report', 'contractor', 'rule_set').order_by('deadline_at', 'deadline'))
+    compliance.annotate_cases(cases)
+    return render(request, 'case_list.html', {'cases': cases, 'today': date.today()})
 
 
 @login_required
 def case_assign(request, case_id):
     if not user_in_groups(request.user, ['Housing Officer', 'Manager']):
         raise PermissionDenied
-    case = get_object_or_404(Case, id=case_id)
+    case = get_object_or_404(Case.objects.select_related('report', 'contractor', 'rule_set'), id=case_id)
+    # Completed cases cannot be reassigned (workflow.py has the rules).
+    can_assign = 'assigned' in workflow.allowed_next_statuses(case, request.user)
+    status_code = 200
     if request.method == 'POST':
         form = AssignForm(request.POST)
         if form.is_valid():
-            contractor = form.cleaned_data['contractor']
-            case.contractor = contractor
-            case.status = 'assigned'
-            case.save()
-            AuditLog.objects.create(
-                case=case,
-                user=request.user,
-                action=f'Assigned to {contractor.username}',
-            )
-            notify_assigned(case)
-            return redirect('case_list')
+            try:
+                workflow.change_status(case, 'assigned', request.user,
+                                       contractor=form.cleaned_data['contractor'])
+            except workflow.TransitionError as error:
+                form.add_error(None, str(error))
+            else:
+                notify_assigned(case)
+                return redirect('case_list')
+        status_code = 400
     else:
         form = AssignForm()
-    return render(request, 'case_assign.html', {'case': case, 'form': form})
+    compliance.annotate_cases([case])
+    return render(request, 'case_assign.html', {
+        'case': case, 'form': form, 'can_assign': can_assign, 'today': date.today(),
+    }, status=status_code)
 
 
 @login_required
@@ -242,45 +249,105 @@ def case_update(request, case_id):
     if not user_in_groups(request.user, ['Contractor']):
         raise PermissionDenied
     # Contractor shudhu nijer case pabe, onno der ta e 404 dekhabe
-    case = get_object_or_404(Case, id=case_id, contractor=request.user)
+    case = get_object_or_404(Case.objects.select_related('report'), id=case_id, contractor=request.user)
+    # Only the next valid step is offered: Assigned -> In Progress -> Completed.
+    allowed = workflow.allowed_next_statuses(case, request.user)
+    status_code = 200
     if request.method == 'POST':
-        form = StatusForm(request.POST)
+        form = StatusForm(request.POST, allowed=allowed)
         if form.is_valid():
-            case.status = form.cleaned_data['status']
-            case.save()
-            AuditLog.objects.create(
-                case=case,
-                user=request.user,
-                action=f'Status changed to {case.status}',
-            )
-            return redirect('my_cases')
+            try:
+                workflow.change_status(case, form.cleaned_data['status'], request.user)
+            except workflow.TransitionError as error:
+                form.add_error('status', str(error))
+            else:
+                return redirect('my_cases')
+        status_code = 400
     else:
-        form = StatusForm()
-    return render(request, 'case_update.html', {'case': case, 'form': form})
+        form = StatusForm(allowed=allowed)
+    return render(request, 'case_update.html', {
+        'case': case, 'form': form, 'allowed': allowed,
+    }, status=status_code)
 
 
 @login_required
 def dashboard(request):
     if not user_in_groups(request.user, ['Manager']):
         raise PermissionDenied
-    today = date.today()
-    risk_date = add_working_days(today, AT_RISK_DAYS)
-    cases = list(Case.objects.select_related('report', 'contractor').order_by('deadline'))
-    for case in cases:
-        case.alert = get_alert(case, today, risk_date)
+    form, cases = _filtered_cases(request)
+    stats = compliance.dashboard_stats(cases)
+    problem_cases = [c for c in cases if c.compliance in ('overdue', 'at_risk')]
+    return render(request, 'dashboard.html', {
+        'form': form,
+        'stats': stats,
+        'problem_cases': problem_cases,
+        'active_rule_set': compliance.get_active_rule_set(),
+        'query': request.GET.urlencode(),
+    })
 
-    stats = {
-        'total': len(cases),
-        'completed': sum(1 for c in cases if c.status == 'completed'),
-        'overdue': sum(1 for c in cases if c.alert == 'OVERDUE'),
-        'at_risk': sum(1 for c in cases if c.alert == 'AT RISK'),
-        'by_status': {
-            label: sum(1 for c in cases if c.status == key)
-            for key, label in Case.STATUS_CHOICES
-        },
-    }
-    problem_cases = [c for c in cases if c.alert]
-    return render(request, 'dashboard.html', {'stats': stats, 'problem_cases': problem_cases})
+
+@login_required
+def compliance_csv(request):
+    """Download the compliance report as CSV (managers only, same filters as the dashboard)."""
+    if not user_in_groups(request.user, ['Manager']):
+        raise PermissionDenied
+    _form, cases = _filtered_cases(request)
+    response = HttpResponse(content_type='text/csv; charset=utf-8')
+    response['Content-Disposition'] = (
+        f'attachment; filename="compliance-report-{date.today():%Y-%m-%d}.csv"'
+    )
+    response.write('\ufeff')  # byte order mark so Excel opens the file as UTF-8
+    writer = csv.writer(response)
+    for row in compliance.csv_rows(cases):
+        writer.writerow(row)
+    return response
+
+
+def _filtered_cases(request):
+    """Cases matching the dashboard filters, each with its compliance state.
+
+    Shared by the dashboard and the CSV report so both always agree.
+    Invalid filters (e.g. "from" after "to") are ignored and shown as errors.
+    """
+    form = DashboardFilterForm(request.GET or None)
+    filters = form.cleaned_data if form.is_valid() else {}
+    queryset = compliance.filter_cases(
+        Case.objects.select_related('report', 'contractor', 'rule_set'), filters
+    ).order_by('deadline_at', 'deadline', 'id')
+    cases = list(queryset)
+    compliance.annotate_cases(cases)
+    return form, cases
+
+
+@login_required
+def compliance_rules(request):
+    """Manager page: see the England/Scotland rule sets and choose the active one."""
+    if not user_in_groups(request.user, ['Manager']):
+        raise PermissionDenied
+    rules = Prefetch('deadline_rules', queryset=DeadlineRule.objects.order_by('id'))
+    rule_sets = list(RuleSet.objects.prefetch_related(rules).order_by('name'))
+    return render(request, 'compliance_rules.html', {
+        'rule_sets': rule_sets,
+        'has_active': any(rs.is_active for rs in rule_sets),
+        'fallback': compliance.FALLBACK_WORKING_DAYS,
+        'calendars': compliance.calendar_summary(),
+    })
+
+
+@login_required
+@require_POST
+def activate_rule_set(request, rule_set_id):
+    """Switch between England and Scotland rules without changing any code."""
+    if not user_in_groups(request.user, ['Manager']):
+        raise PermissionDenied
+    rule_set = get_object_or_404(RuleSet, id=rule_set_id)
+    compliance.activate_rule_set(rule_set)
+    messages.success(
+        request,
+        f'"{rule_set.name}" is now active. New reports use these deadlines; '
+        'existing cases keep the deadlines they already have.',
+    )
+    return redirect('compliance_rules')
 
 
 def terms(request):

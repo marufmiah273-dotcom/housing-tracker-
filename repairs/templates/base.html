@@ -154,6 +154,7 @@ dd{margin:0 0 1rem}
       {% endif %}
       {% if nav_manager %}
       <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>Dashboard</a>
+      <a href="{% url 'compliance_rules' %}" class="{% if request.resolver_match.url_name == 'compliance_rules' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Compliance rules</a>
       {% endif %}
       {% if user.is_staff %}
       <div class="navlabel">Staff</div>
