@@ -1,39 +1,158 @@
 {% extends "base.html" %}
 {% block title %}Compliance dashboard{% endblock %}
 {% block content %}
+<style>
+.dash-top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1.25rem}
+.dash-top .lede{margin:0}
+.rulebox{font-size:.92rem;color:var(--muted)}
+.rulebox strong{color:var(--ink)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem 1rem;align-items:end;margin-bottom:1.5rem}
+.filters p{margin:0}
+.filters label{font-size:.82rem}
+.filters input[type=date]{width:100%;padding:.6rem .7rem;border:1px solid var(--field);border-radius:11px;background:var(--surface);font:inherit;color:inherit}
+.filters .btn-row{margin:0;gap:.5rem;grid-column:1/-1}
+.filters button{padding:.6rem 1rem;font-size:.95rem}
+.filters .errorlist{grid-column:1/-1}
+.dash-stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat small{display:block;font-size:.8rem;margin-top:.15rem}
+.stat.good{border-top-color:var(--green)}
+.chart-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 70px;gap:.9rem;align-items:center;padding:.4rem 0}
+.chart-row span{display:flex;align-items:center;gap:.45rem}
+.chart-row b{text-align:right;white-space:nowrap}
+.chart-row b small{color:var(--muted);font-weight:500}
+.chip{width:.7rem;height:.7rem;border-radius:3px;flex:none;background:var(--muted)}
+.chip.assigned{background:var(--blue)}.chip.in_progress{background:var(--violet)}.chip.completed,.chip.met{background:var(--green)}
+.chip.overdue,.chip.missed{background:var(--red)}.chip.at_risk{background:#d98a00}.chip.on_track{background:var(--brand2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.dash table{min-width:760px}
+.pct-good{color:var(--green);font-weight:700}
+.pct-bad{color:var(--red);font-weight:700}
+@media(max-width:600px){.chart-row{grid-template-columns:100px 1fr 56px}}
+</style>
+
 <a class="crumb" href="{% url 'home' %}">Back to home</a>
-<h1>Compliance dashboard</h1>
-<p class="lede">Where deadlines stand across all cases.</p>
-<div class="stats">
+<div class="dash-top">
+  <div>
+    <h1>Compliance dashboard</h1>
+    <p class="lede">Deadlines, outcomes and late work across repair cases.</p>
+  </div>
+  <div class="rulebox">
+    {% if active_rule_set %}Rules for new reports: <strong>{{ active_rule_set.name }}</strong>{% else %}Rules for new reports: <strong>built-in fallback (demonstration only)</strong>{% endif %}
+    &middot; <a href="{% url 'compliance_rules' %}">Change</a>
+  </div>
+</div>
+
+<form class="panel filters" method="get" aria-label="Filter cases">
+  {{ form.non_field_errors }}
+  <p>{{ form.date_from.label_tag }}{{ form.date_from }}</p>
+  <p>{{ form.date_to.label_tag }}{{ form.date_to }}</p>
+  <p><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</p>
+  <p><label for="{{ form.severity.id_for_label }}">Severity</label>{{ form.severity }}</p>
+  <p><label for="{{ form.region.id_for_label }}">Rules / region</label>{{ form.region }}</p>
+  <div class="btn-row">
+    <button type="submit">Apply</button>
+    <a class="btn secondary" href="{% url 'dashboard' %}">Reset</a>
+    <a class="btn secondary" href="{% url 'compliance_csv' %}{% if query %}?{{ query }}{% endif %}">Download CSV</a>
+  </div>
+</form>
+
+<div class="stats dash-stats">
   <div class="stat"><b>{{ stats.total }}</b>Total cases</div>
-  <div class="stat"><b>{{ stats.completed }}</b>Completed</div>
-  <div class="stat warn"><b>{{ stats.at_risk }}</b>At risk</div>
+  <div class="stat good"><b>{{ stats.completed }}</b>Completed</div>
+  <div class="stat"><b>{{ stats.outstanding }}</b>Outstanding</div>
   <div class="stat bad"><b>{{ stats.overdue }}</b>Overdue</div>
+  <div class="stat warn"><b>{{ stats.at_risk }}</b>At risk</div>
+  <div class="stat {% if stats.on_time_pct is not None and stats.on_time_pct < 100 %}warn{% else %}good{% endif %}">
+    <b>{% if stats.on_time_pct is None %}&ndash;{% else %}{{ stats.on_time_pct }}%{% endif %}</b>Completed on time
+    <small>{{ stats.met }} of {{ stats.met|add:stats.missed }} with a recorded completion time</small>
+  </div>
 </div>
-<h2>By status</h2>
-<div class="panel">
-  {% for label, count in stats.by_status.items %}
-  <div class="bar-row"><span>{{ label }}</span><progress class="bar" value="{{ count }}" max="{{ stats.total }}"></progress><b>{{ count }}</b></div>
+
+<div class="grid2" style="margin-top:1.5rem">
+  <section class="panel">
+    <h2>Cases by status</h2>
+    {% for row in stats.by_status %}
+    <div class="chart-row" title="{{ row.label }}: {{ row.count }} case{{ row.count|pluralize }} ({{ row.pct }}%)">
+      <span><i class="chip {{ row.key }}"></i>{{ row.label }}</span>
+      <progress class="bar" value="{{ row.count }}" max="{{ stats.total|default:1 }}" aria-label="{{ row.label }}: {{ row.count }}"></progress>
+      <b>{{ row.count }} <small>{{ row.pct }}%</small></b>
+    </div>
+    {% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Deadline outcomes</h2>
+    {% for row in stats.by_outcome %}
+    <div class="chart-row" title="{{ row.label }}: {{ row.count }} case{{ row.count|pluralize }} ({{ row.pct }}%)">
+      <span><i class="chip {{ row.key }}"></i>{{ row.label }}</span>
+      <progress class="bar" value="{{ row.count }}" max="{{ stats.total|default:1 }}" aria-label="{{ row.label }}: {{ row.count }}"></progress>
+      <b>{{ row.count }} <small>{{ row.pct }}%</small></b>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+
+<h2>By severity</h2>
+<div class="table-wrap dash">
+<table>
+  <thead><tr><th>Severity</th><th class="num">Cases</th><th class="num">Outstanding</th><th class="num">Overdue</th><th class="num">At risk</th><th class="num">On time</th><th class="num">Late</th><th class="num">On-time rate</th></tr></thead>
+  <tbody>
+  {% for row in stats.by_severity %}
+    <tr>
+      <td><span class="sev {{ row.key }}">{{ row.label }}</span></td>
+      <td class="num">{{ row.total }}</td>
+      <td class="num">{{ row.outstanding }}</td>
+      <td class="num">{{ row.overdue }}</td>
+      <td class="num">{{ row.at_risk }}</td>
+      <td class="num">{{ row.met }}</td>
+      <td class="num">{{ row.missed }}</td>
+      <td class="num">{% if row.on_time_pct is None %}&ndash;{% else %}<span class="{% if row.on_time_pct == 100 %}pct-good{% else %}pct-bad{% endif %}">{{ row.on_time_pct }}%</span>{% endif %}</td>
+    </tr>
   {% endfor %}
+  </tbody>
+</table>
 </div>
+
+<h2>England and Scotland</h2>
+<div class="table-wrap dash">
+<table>
+  <thead><tr><th>Rules used</th><th class="num">Cases</th><th class="num">Outstanding</th><th class="num">Overdue</th><th class="num">At risk</th><th class="num">On time</th><th class="num">Late</th><th class="num">On-time rate</th></tr></thead>
+  <tbody>
+  {% for row in stats.by_region %}
+    <tr>
+      <td>{{ row.label }}</td>
+      <td class="num">{{ row.total }}</td>
+      <td class="num">{{ row.outstanding }}</td>
+      <td class="num">{{ row.overdue }}</td>
+      <td class="num">{{ row.at_risk }}</td>
+      <td class="num">{{ row.met }}</td>
+      <td class="num">{{ row.missed }}</td>
+      <td class="num">{% if row.on_time_pct is None %}&ndash;{% else %}<span class="{% if row.on_time_pct == 100 %}pct-good{% else %}pct-bad{% endif %}">{{ row.on_time_pct }}%</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted" style="font-size:.88rem">A case counts under the region whose rules were active when it was reported. "Fallback rule" cases were reported while no rule set was active.</p>
+
 <h2>Cases needing attention</h2>
 <div class="table-wrap">
 <table>
   <thead>
-    <tr><th>Case</th><th>Problem</th><th>Status</th><th>Contractor</th><th>Deadline</th><th>Alert</th></tr>
+    <tr><th>Case</th><th>Problem</th><th>Severity</th><th>Status</th><th>Contractor</th><th>Deadline</th><th>Alert</th></tr>
   </thead>
   <tbody>
   {% for case in problem_cases %}
-    <tr class="{% if case.alert == 'OVERDUE' %}overdue{% else %}atrisk{% endif %}">
+    <tr class="{% if case.compliance == 'overdue' %}overdue{% else %}atrisk{% endif %}">
       <td>#{{ case.id }}</td>
       <td>{{ case.report.description|truncatechars:80 }}</td>
+      <td><span class="sev {{ case.report.severity }}">{{ case.report.get_severity_display }}</span></td>
       <td><span class="pill {{ case.status }}">{{ case.get_status_display }}</span></td>
       <td>{{ case.contractor.username|default:"Not assigned" }}</td>
-      <td>{{ case.deadline|date:"j M Y" }}</td>
-      <td><span class="flag {% if case.alert == 'OVERDUE' %}overdue{% else %}atrisk{% endif %}">{{ case.alert|lower|capfirst }}</span></td>
+      <td>{{ case.deadline|date:"j M Y" }}{% if case.deadline_unit == 'hours' %}, {{ case.deadline_at|time:"H:i" }}{% endif %}</td>
+      <td><span class="flag {% if case.compliance == 'overdue' %}overdue{% else %}atrisk{% endif %}">{{ case.compliance_label }}</span></td>
     </tr>
   {% empty %}
-    <tr><td colspan="6" class="empty">Nothing is overdue or at risk.</td></tr>
+    <tr><td colspan="7" class="empty">Nothing is overdue or at risk.</td></tr>
   {% endfor %}
   </tbody>
 </table>

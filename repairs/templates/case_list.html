@@ -3,7 +3,7 @@
 {% block content %}
 <a class="crumb" href="{% url 'home' %}">Back to home</a>
 <h1>All cases</h1>
-<p class="lede">Soonest deadline first. Late cases are highlighted.</p>
+<p class="lede">Soonest deadline first. Overdue and at-risk cases are highlighted.</p>
 <div class="toolbar">
   <input type="text" class="search" data-filter="#cases" placeholder="Search cases, e.g. lock, emergency, contractor1">
 </div>
@@ -14,18 +14,14 @@
   </thead>
   <tbody>
   {% for case in cases %}
-    {% if case.deadline < today and case.status != 'completed' %}
-    <tr class="overdue">
-    {% else %}
-    <tr>
-    {% endif %}
+    <tr class="{% if case.compliance == 'overdue' %}overdue{% elif case.compliance == 'at_risk' %}atrisk{% endif %}">
       <td>#{{ case.id }}</td>
       <td>{{ case.report.description|truncatechars:55 }}</td>
       <td><span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span></td>
       <td><span class="pill {{ case.status }}">{{ case.get_status_display }}</span></td>
       <td>{{ case.contractor.username|default:"Not assigned" }}</td>
-      <td>{{ case.deadline|date:"j M Y" }}</td>
-      <td>{% if case.deadline < today and case.status != 'completed' %}<span class="flag overdue">Overdue</span>{% endif %}</td>
+      <td>{{ case.deadline|date:"j M Y" }}{% if case.deadline_unit == 'hours' %}, {{ case.deadline_at|time:"H:i" }}{% endif %}</td>
+      <td>{% if case.compliance == 'overdue' %}<span class="flag overdue">Overdue</span>{% elif case.compliance == 'at_risk' %}<span class="flag atrisk">At risk</span>{% elif case.compliance == 'missed' %}<span class="flag overdue">Completed late</span>{% endif %}</td>
       <td>
         {% if case.status != 'completed' %}
         <a class="btn {% if case.contractor %}secondary{% else %}primary{% endif %} sm" href="{% url 'case_assign' case.id %}">{% if case.contractor %}Reassign{% else %}Assign{% endif %}</a>

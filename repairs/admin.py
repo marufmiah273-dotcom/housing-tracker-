@@ -5,9 +5,11 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.http import HttpResponse
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
-from .models import AuditLog, Case, DeadlineRule, Report, RuleSet
+from . import compliance, deadlines
+from .models import AuditLog, BankHoliday, Case, DeadlineHistory, DeadlineRule, Report, RuleSet
 
 
 class AuditLogInline(admin.TabularInline):
@@ -30,6 +32,25 @@ class AuditLogInline(admin.TabularInline):
         return False
 
 
+class DeadlineHistoryInline(admin.TabularInline):
+    """Every deadline the case has had. Read only, so history is preserved."""
+    model = DeadlineHistory
+    extra = 0
+    can_delete = False
+    fields = ('created_at', 'deadline_at', 'rule_label', 'reason', 'changed_by')
+    readonly_fields = fields
+    verbose_name_plural = 'Deadline history'
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Case)
 class CaseAdmin(admin.ModelAdmin):
     list_display = ('case_no', 'problem', 'urgency', 'status_pill', 'contractor', 'deadline', 'alert')
@@ -38,11 +59,36 @@ class CaseAdmin(admin.ModelAdmin):
     ordering = ('deadline',)
     list_select_related = ('report', 'contractor')
     list_per_page = 20
-    inlines = [AuditLogInline]
+    inlines = [AuditLogInline, DeadlineHistoryInline]
     actions = ['mark_completed', 'export_csv']
+    # Calculated by compliance.py; changing `deadline` (the date) updates them.
+    readonly_fields = ('deadline_at', 'deadline_unit', 'deadline_period', 'rule_label', 'rule_region', 'rule_set')
 
     def save_model(self, request, obj, form, change):
-        super().save_model(request, obj, form, change)
+        # Keep the completion time in step with status changes made in admin.
+        if 'status' in form.changed_data:
+            if obj.status == 'completed' and obj.completed_at is None:
+                obj.completed_at = timezone.now()
+            elif obj.status != 'completed':
+                obj.completed_at = None
+        if not change and obj.deadline is None:
+            # New case without a deadline: calculate it from the active rules.
+            super().save_model(request, obj, form, change)
+            compliance.assign_deadline(obj, 'Deadline calculated when case was created in admin', request.user)
+        elif 'deadline' in form.changed_data:
+            # A manual deadline is a date, so the case is due by the end of that day.
+            obj.deadline_at = deadlines.end_of_day(obj.deadline) if obj.deadline else None
+            obj.rule_label = 'Deadline set manually in admin'
+            obj.deadline_unit = deadlines.WORKING_DAYS
+            obj.deadline_period = None
+            super().save_model(request, obj, form, change)
+            if obj.deadline_at:
+                DeadlineHistory.objects.create(
+                    case=obj, deadline_at=obj.deadline_at, rule_label=obj.rule_label,
+                    reason='Deadline changed in admin', changed_by=request.user,
+                )
+        else:
+            super().save_model(request, obj, form, change)
         if change and form.changed_data:
             text = 'Edited in admin: ' + ', '.join(form.changed_data)
         elif not change:
@@ -56,6 +102,7 @@ class CaseAdmin(admin.ModelAdmin):
         count = 0
         for case in queryset.exclude(status='completed'):
             case.status = 'completed'
+            case.completed_at = timezone.now()
             case.save()
             AuditLog.objects.create(
                 case=case,
@@ -101,8 +148,11 @@ class CaseAdmin(admin.ModelAdmin):
 
     @admin.display(description='Alert')
     def alert(self, obj):
-        if obj.status != 'completed' and obj.deadline < date.today():
+        state = compliance.case_state(obj)
+        if state == deadlines.OVERDUE:
             return format_html('<span class="flag overdue">{}</span>', 'Overdue')
+        if state == deadlines.AT_RISK:
+            return format_html('<span class="flag">{}</span>', 'At risk')
         return ''
 
 
@@ -174,19 +224,30 @@ class AuditLogAdmin(admin.ModelAdmin):
 class DeadlineRuleInline(admin.TabularInline):
     model = DeadlineRule
     extra = 3
+    fields = ('severity', 'unit', 'period', 'milestone', 'is_demonstration', 'legal_source', 'notes')
 
 
 @admin.register(RuleSet)
 class RuleSetAdmin(admin.ModelAdmin):
-    list_display = ('name', 'is_active', 'rules')
+    list_display = ('name', 'region', 'is_active', 'rules')
+    list_filter = ('region', 'is_active')
     inlines = [DeadlineRuleInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related('deadline_rules')
 
-    @admin.display(description='Deadlines (working days)')
+    @admin.display(description='Deadlines')
     def rules(self, obj):
-        return ', '.join(f'{r.severity}: {r.working_days}' for r in obj.deadline_rules.all()) or '-'
+        return ', '.join(f'{r.severity}: {r.describe()}' for r in obj.deadline_rules.all()) or '-'
+
+
+@admin.register(BankHoliday)
+class BankHolidayAdmin(admin.ModelAdmin):
+    """Non-working days used in working-day deadline calculations."""
+    list_display = ('date', 'name', 'region')
+    list_filter = ('region',)
+    search_fields = ('name',)
+    date_hierarchy = 'date'
 
 
 admin.site.unregister(User)

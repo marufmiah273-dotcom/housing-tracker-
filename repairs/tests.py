@@ -26,7 +26,7 @@ class DeadlineRuleTest(TestCase):
 
     def test_active_rule_set_is_used(self):
         rs = RuleSet.objects.create(name='Test', is_active=True)
-        DeadlineRule.objects.create(rule_set=rs, severity='significant', working_days=3)
+        DeadlineRule.objects.create(rule_set=rs, severity='significant', period=3)
         self.assertEqual(get_deadline_days('significant'), 3)
 
     def test_only_one_rule_set_active(self):

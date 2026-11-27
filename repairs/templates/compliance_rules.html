@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Compliance rules{% endblock %}
+{% block content %}
+<style>
+.rs{margin-bottom:1.5rem}
+.rs-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.rs-head h2{margin:0}
+.rs-head form{margin:0}
+.tag{display:inline-block;padding:.12rem .65rem;border-radius:999px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.tag.on{background:var(--green);color:#fff}
+.tag.demo{background:var(--amber-bg);color:var(--amber)}
+.tag.legal{background:var(--brand-soft);color:var(--brand-ink)}
+.rs table{min-width:720px}
+.rs .note{font-size:.88rem;color:var(--muted);margin:.35rem 0 0}
+.msg{padding:.8rem 1rem;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);font-weight:600;margin-bottom:1.25rem}
+.warnbox{padding:.8rem 1rem;border-radius:12px;background:var(--amber-bg);color:var(--amber);font-weight:600;margin-bottom:1.25rem}
+</style>
+<a class="crumb" href="{% url 'dashboard' %}">Back to dashboard</a>
+<h1>Compliance rules</h1>
+<p class="lede">Choose which country's rules set the deadlines for new reports. Existing cases keep the deadline they were given, so their history is not changed.</p>
+
+{% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}
+
+{% if not has_active %}
+<div class="warnbox">No rule set is active. New reports use the built-in fallback rule (demonstration only, weekends skipped, no bank holidays):
+  emergency {{ fallback.emergency }}, significant {{ fallback.significant }}, routine {{ fallback.routine }} working days.</div>
+{% endif %}
+
+{% for rs in rule_sets %}
+<section class="panel rs">
+  <div class="rs-head">
+    <div>
+      <h2>{{ rs.name }}</h2>
+      <p class="muted" style="margin:.2rem 0 0">Holiday calendar: {{ rs.get_region_display }} &middot; At risk within {{ rs.at_risk_working_days }} working day{{ rs.at_risk_working_days|pluralize }} or {{ rs.at_risk_hours }} hour{{ rs.at_risk_hours|pluralize }}</p>
+    </div>
+    {% if rs.is_active %}
+      <span class="tag on">Active</span>
+    {% else %}
+      <form method="post" action="{% url 'activate_rule_set' rs.id %}">
+        {% csrf_token %}
+        <button type="submit">Use these rules</button>
+      </form>
+    {% endif %}
+  </div>
+  {% if rs.description %}<p>{{ rs.description }}</p>{% endif %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Severity</th><th>Deadline</th><th>Must be done</th><th>Basis</th></tr></thead>
+    <tbody>
+    {% for rule in rs.deadline_rules.all %}
+      <tr>
+        <td><span class="sev {{ rule.severity }}">{{ rule.get_severity_display }}</span></td>
+        <td><strong>{{ rule.describe }}</strong></td>
+        <td>{{ rule.milestone|default:"-" }}{% if rule.notes %}<p class="note">{{ rule.notes }}</p>{% endif %}</td>
+        <td>
+          {% if rule.is_demonstration %}<span class="tag demo">Demonstration only</span>
+          {% else %}<span class="tag legal">Legal requirement</span>{% endif %}
+          {% if rule.legal_source %}<p class="note"><a href="{{ rule.legal_source }}" target="_blank" rel="noopener">Official source</a></p>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="empty">This rule set has no rules yet. Add them in admin.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% empty %}
+<div class="panel narrow"><p class="muted">No rule sets exist yet. Run <code>python manage.py migrate</code> to add the England and Scotland rule sets.</p></div>
+{% endfor %}
+
+<h2>Bank holiday calendars</h2>
+<div class="stats">
+  {% for cal in calendars %}
+  <div class="stat"><b>{{ cal.count }}</b>{{ cal.label }} non-working days{% if cal.first %}<br><small>{{ cal.first|date:"j M Y" }} to {{ cal.last|date:"j M Y" }}</small>{% endif %}</div>
+  {% endfor %}
+</div>
+<p class="muted">Working days after the last date only skip weekends. Add later years with <code>python manage.py import_bank_holidays</code> or in admin.</p>
+{% endblock %}

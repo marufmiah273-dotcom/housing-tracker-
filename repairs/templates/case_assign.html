@@ -5,23 +5,34 @@
 <h1>Assign case #{{ case.id }}</h1>
 <p class="lede">Pick a contractor. They will see this case under My cases.</p>
 <div class="grid2">
-  <section class="panel {% if case.deadline < today and case.status != 'completed' %}late{% endif %}">
+  <section class="panel {% if case.compliance == 'overdue' %}late{% endif %}">
     <h2>The problem</h2>
     <dl>
       <dt>Description</dt><dd>{{ case.report.description }}</dd>
       <dt>Urgency</dt><dd><span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span></dd>
-      <dt>Deadline</dt><dd>{{ case.deadline|date:"j M Y" }}{% if case.deadline < today and case.status != 'completed' %} <span class="flag overdue">Overdue</span>{% endif %}</dd>
+      <dt>Deadline</dt><dd>{{ case.deadline|date:"j M Y" }}{% if case.deadline_unit == 'hours' %}, {{ case.deadline_at|time:"H:i" }}{% endif %}{% if case.compliance == 'overdue' %} <span class="flag overdue">Overdue</span>{% elif case.compliance == 'at_risk' %} <span class="flag atrisk">At risk</span>{% endif %}</dd>
+      {% if case.rule_label %}<dt>Rule</dt><dd>{{ case.rule_label }}</dd>{% endif %}
       <dt>Status</dt><dd><span class="pill {{ case.status }}">{{ case.get_status_display }}</span></dd>
     </dl>
   </section>
+  {% if can_assign %}
   <form class="panel" method="post">
     {% csrf_token %}
     <h2>Choose a contractor</h2>
+    {% if case.status == 'in_progress' %}<p class="muted">Work has started. Reassigning sets the case back to Assigned and is recorded in the audit log.</p>{% endif %}
     {{ form.as_p }}
     <div class="btn-row" style="margin-top:0">
       <button type="submit">Assign contractor</button>
       <a class="btn secondary" href="{% url 'case_list' %}">Cancel</a>
     </div>
   </form>
+  {% else %}
+  <section class="panel">
+    <h2>Cannot assign</h2>
+    {{ form.non_field_errors }}
+    <p class="muted">This case is {{ case.get_status_display|lower }}, so its contractor can no longer be changed.</p>
+    <a class="btn secondary" href="{% url 'case_list' %}">Back to all cases</a>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}
