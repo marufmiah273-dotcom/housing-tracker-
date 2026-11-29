@@ -80,8 +80,15 @@ test database connection. **Fix:** the test now reads the response through the t
 7 warnings: Django 6.1 says the `EMAIL_*` settings are deprecated in favour of
 `MAILERS` (removal planned for 2028). See `Known_Issues.md`.
 
-> After applying the fixes, run `tools/verify_member3.ps1` again and record the new
-> result here.
+### Final results after the fixes
+
+| Where | Result |
+|---|---|
+| Laptop, 27 Nov 2026 22:01 (`evidence/verification_2026-11-27_22-01.txt`) | **160 passed**, 0 failed, 7 warnings (276 s) |
+| GitHub Actions on pull request #2, 29 Nov 2026 (PostgreSQL 17, Python 3.13) | All steps passed: system check, migration check, migrations, **160 passed**, production settings check |
+| Manual browser test, 29 Nov 2026 | Tenant reported a repair with a photo; officer opened the case from a notification and assigned a contractor; contractor set In progress then Completed; tenant saw 4 titled notifications and used "Mark all as read"; emails printed for each role; tenant blocked from `/cases/` (403); manager activated the England rule set |
+
+Warnings: 7 Django `EMAIL_*` deprecation warnings (see `Known_Issues.md`) and a GitHub Actions Node.js 20 notice (GitHub's own actions, not project code).
 
 ## 4. Original "not run" list (before the laptop run)
 
