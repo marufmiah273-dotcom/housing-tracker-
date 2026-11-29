@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
+from django.urls import reverse
 
 from . import compliance, deadlines
 from .models import AuditLog, BankHoliday, Case, DeadlineHistory, DeadlineRule, Report, RuleSet
@@ -180,7 +181,7 @@ class ReportAdmin(admin.ModelAdmin):
     @admin.display(description='Photo')
     def photo_thumb(self, obj):
         if obj.photo:
-            return format_html('<img class="thumb" src="{}" alt="">', obj.photo.url)
+            return format_html('<img class="thumb" src="{}" alt="">', reverse('report_photo', args=[obj.pk]))
         return '-'
 
 

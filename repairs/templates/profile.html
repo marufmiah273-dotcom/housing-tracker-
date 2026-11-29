@@ -17,6 +17,7 @@
 <h1>My profile</h1>
 <p class="lede">Your contact details help the contractor reach you.</p>
 {% if saved %}<div class="saved">Saved.</div>{% endif %}
+{% if error %}<div class="saved" role="alert">{{ error }}</div>{% endif %}
 <form method="post">
 {% csrf_token %}
 <div class="grid2">

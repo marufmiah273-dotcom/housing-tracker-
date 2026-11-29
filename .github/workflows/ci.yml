@@ -23,7 +23,14 @@ jobs:
           --health-retries 5
 
     env:
+      DB_NAME: housing_tracker
+      DB_USER: postgres
       DB_PASSWORD: postgres
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DJANGO_SECRET_KEY: ci-only-not-for-production
+      DJANGO_DEBUG: "True"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
 
     steps:
       - uses: actions/checkout@v4
@@ -31,9 +38,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
 
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Django system check
+        run: python manage.py check
+
+      - name: Check migration files
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Run migrations
+        run: python manage.py migrate --noinput
+
       - name: Run tests
-        run: python -m pytest
+        run: python -m pytest -q
+
+      - name: Production settings check (Member 3)
+        # Loads the settings the way a real deployment would (DEBUG off, a
+        # random secret key, explicit hosts) and runs Django's deploy checklist.
+        run: |
+          export DJANGO_DEBUG=False
+          export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          export DJANGO_ALLOWED_HOSTS=tracker.example.org
+          export DJANGO_CSRF_TRUSTED_ORIGINS=https://tracker.example.org
+          python manage.py check --deploy

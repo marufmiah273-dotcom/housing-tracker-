@@ -91,6 +91,14 @@ ul.messagelist li{border-radius:12px}
 fieldset.module{padding-bottom:.5rem}
 .form-row{border-bottom:1px solid var(--hairline-color)}
 
+/* Keep alternating changelist rows readable in both themes. Django's stock
+   dark-row backgrounds can otherwise leave dark text on a dark surface. */
+#changelist table tbody tr, #changelist table tbody tr th, #changelist table tbody tr td{color:var(--body-fg)}
+#changelist table tbody tr:nth-child(odd), #changelist table tbody tr:nth-child(odd) th, #changelist table tbody tr:nth-child(odd) td{background:var(--body-bg);color:var(--body-fg)}
+#changelist table tbody tr:nth-child(even), #changelist table tbody tr:nth-child(even) th, #changelist table tbody tr:nth-child(even) td{background:var(--head2);color:var(--body-fg)}
+#changelist table tbody tr.selected, #changelist table tbody tr.selected td, #changelist table tbody tr.selected th{background:var(--selected-row);color:var(--body-fg)}
+#changelist table tbody a{color:var(--link-fg)}
+
 /* Badges used in admin lists */
 .pill{display:inline-block;padding:.12rem .65rem;border-radius:999px;background:#5b6770;color:#fff;font-size:.8rem;font-weight:600;white-space:nowrap}
 .pill.assigned{background:#2b5fa8}

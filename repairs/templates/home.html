@@ -26,10 +26,10 @@
     <h1>Hello, {{ user.username }}</h1>
     <p>{% if my_active %}You have {{ my_active }} repair{{ my_active|pluralize }} in progress.{% else %}What do you want to do today?{% endif %}{% if notif_count %} {{ notif_count }} unread update{{ notif_count|pluralize }}.{% endif %}</p>
   </div>
-  <a class="btn" href="{% url 'report_create' %}">Report a repair</a>
+  {% if is_tenant_role %}<a class="btn" href="{% url 'report_create' %}">Report a repair</a>{% endif %}
 </div>
 
-{% if my_total %}
+{% if is_tenant_role and my_total %}
 <div class="sumrow">
   <div class="stat"><b>{{ my_total }}</b>My reports</div>
   <div class="stat warn"><b>{{ my_active }}</b>In progress</div>
@@ -60,14 +60,16 @@
 {% endif %}
 
 <div class="tips">
-  {% if last_note %}<div class="panel"><h3>Recent update</h3><p>{{ last_note.message }} {{ last_note.created_at|timesince }} ago.</p></div>{% endif %}
+  {% if last_note %}<div class="panel"><h3>Recent update</h3><p><b>{{ last_note.heading }}:</b> {{ last_note.message }} {{ last_note.created_at|timesince }} ago.</p><p><a href="{% url 'notifications' %}">See all notifications</a></p></div>{% endif %}
   <div class="panel"><h3>Smell gas?</h3><p>Leave the property and call 0800 111 999 straight away.</p></div>
 </div>
 {% endif %}
 
 <ul class="actions">
+  {% if is_tenant_role %}
   <li><a href="{% url 'report_create' %}"><strong>Report a repair</strong><span>Tell us what is broken and how urgent it is.</span></a></li>
   <li><a href="{% url 'my_reports' %}"><strong>My reports</strong><span>Follow each repair from report to completion.</span></a></li>
+  {% endif %}
   {% if is_staff_role %}
   <li><a href="{% url 'case_list' %}"><strong>All cases</strong><span>See every case, assign contractors and spot late work.</span></a></li>
   {% endif %}

@@ -1,19 +1,55 @@
 from django import forms
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile, UploadedFile
 
 from .compliance import NO_REGION
+from .image_safety import UnsafeImage, clean_image
 from .models import REGION_CHOICES, Report, Case
 
 
 class ReportForm(forms.ModelForm):
+    photo = forms.ImageField(
+        required=False, validators=[FileExtensionValidator(['jpg', 'jpeg', 'png', 'webp'])],
+        help_text='Optional JPG, PNG or WebP image (maximum 5 MB).',
+    )
+
     class Meta:
         model = Report
         fields = ['description', 'severity', 'photo']
 
+    def clean_description(self):
+        value = self.cleaned_data['description'].strip()
+        if not value:
+            raise ValidationError('Please describe the repair problem.')
+        if len(value) > 5000:
+            raise ValidationError('Description must be 5,000 characters or fewer.')
+        return value
+
+    def clean_photo(self):
+        """Check the real image content and store a cleaned copy.
+
+        See image_safety.py: the extension and browser content type are not
+        trusted, metadata (such as GPS location) is removed, and the file is
+        given a random name.
+        """
+        photo = self.cleaned_data.get('photo')
+        if not photo or not isinstance(photo, UploadedFile):
+            return photo    # no new upload (e.g. an existing saved photo)
+        try:
+            data, new_name, content_type = clean_image(photo, size=photo.size)
+        except UnsafeImage as exc:
+            raise ValidationError(str(exc)) from exc
+        return SimpleUploadedFile(new_name, data, content_type=content_type)
+
 
 class AssignForm(forms.Form):
+    # Only active accounts in the Contractor group can be chosen. The server
+    # checks this list, so a contractor id typed into the request by hand
+    # (e.g. a tenant's id, or a disabled account) is rejected.
     contractor = forms.ModelChoiceField(
-        queryset=User.objects.filter(groups__name='Contractor')
+        queryset=User.objects.filter(groups__name='Contractor', is_active=True).distinct().order_by('username')
     )
 
 

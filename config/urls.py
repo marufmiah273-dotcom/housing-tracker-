@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 from repairs import views
@@ -20,8 +18,14 @@ urlpatterns = [
     path('compliance/rules/<int:rule_set_id>/activate/', views.activate_rule_set, name='activate_rule_set'),
     path('terms/', views.terms, name='terms'),
     path('notifications/', views.notifications, name='notifications'),
+    path('notifications/read-all/', views.notifications_read_all, name='notifications_read_all'),
+    path('notifications/<int:notification_id>/read/', views.notification_read, name='notification_read'),
+    path('notifications/<int:notification_id>/open/', views.notification_open, name='notification_open'),
     path('my-reports/', views.my_reports, name='my_reports'),
     path('my-reports/<int:case_id>/feedback/', views.case_feedback, name='case_feedback'),
     path('my-reports/<int:case_id>/pdf/', views.my_report_pdf, name='my_report_pdf'),
     path('profile/', views.profile, name='profile'),
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    path('files/reports/<int:report_id>/photo/', views.report_photo, name='report_photo'),
+]
+handler403 = 'repairs.views.permission_denied'
+handler404 = 'repairs.views.page_not_found'

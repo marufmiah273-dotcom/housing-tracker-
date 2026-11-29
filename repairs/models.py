@@ -172,12 +172,20 @@ class DeadlineHistory(models.Model):
 class Notification(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
     case = models.ForeignKey('Case', null=True, blank=True, on_delete=models.CASCADE)
+    # Short heading shown in bold, e.g. "Contractor assigned" (Member 3).
+    # Blank for notifications created before this field existed.
+    title = models.CharField(max_length=120, blank=True, default='')
     message = models.CharField(max_length=255)
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
+
+    @property
+    def heading(self):
+        """Title to display; older rows without a title show a generic one."""
+        return self.title or 'Update'
 
     def __str__(self):
         return f'{self.user}: {self.message}'
@@ -193,3 +201,44 @@ class Profile(models.Model):
 
     def __str__(self):
         return f'Profile of {self.user}'
+
+class AlertDelivery(models.Model):
+    """Records one-time scheduled delivery of each alert type for a case."""
+    ALERT_CHOICES = [('at_risk', 'At risk'), ('overdue', 'Overdue')]
+    case = models.ForeignKey(Case, on_delete=models.CASCADE, related_name='alert_deliveries')
+    alert_type = models.CharField(max_length=20, choices=ALERT_CHOICES)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['case', 'alert_type'], name='unique_case_alert_delivery'),
+        ]
+
+    def __str__(self):
+        return f'Case #{self.case_id}: {self.alert_type}'
+
+
+class NotificationDelivery(models.Model):
+    """Idempotency and retry state for each user's notification channel."""
+    CHANNEL_CHOICES = [('app', 'In-app'), ('email', 'Email')]
+    STATUS_CHOICES = [('pending', 'Pending'), ('sent', 'Sent'), ('failed', 'Failed')]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notification_deliveries')
+    event_key = models.CharField(max_length=64)
+    channel = models.CharField(max_length=10, choices=CHANNEL_CHOICES)
+    email_subject = models.CharField(max_length=200, blank=True)
+    email_body = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    attempts = models.PositiveIntegerField(default=0)
+    last_error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'event_key', 'channel'], name='unique_user_notification_channel_event'),
+        ]
+        indexes = [models.Index(fields=['status', 'channel'], name='repairs_not_status_9b2f5a_idx')]
+
+    def __str__(self):
+        return f'{self.user}: {self.channel} {self.status} ({self.event_key[:10]})'
