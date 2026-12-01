@@ -2,28 +2,73 @@
 {% block title %}Notifications{% endblock %}
 {% block content %}
 <style>
+.note-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;max-width:760px;margin-bottom:1rem}
+.note-tools .tabs{display:flex;gap:.4rem;margin-right:auto}
 .note-list{list-style:none;margin:0;padding:0;max-width:760px}
 .note{display:flex;gap:.9rem;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin-bottom:.7rem;box-shadow:var(--shadow)}
 .note.new{border-left:4px solid var(--brand2);background:var(--brand-soft)}
 .note .dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--line);margin-top:.5rem;flex:none}
 .note.new .dot{background:var(--brand2)}
+.note .body{flex:1;min-width:0}
 .note small{display:block;color:var(--muted)}
+.note-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.note-actions form{margin:0}
+main .note-actions button,main .note-tools button{padding:.3rem .85rem;font-size:.88rem;border-radius:9px;box-shadow:none}
+main button.quiet{background:var(--surface);color:var(--ink);border:1px solid var(--field)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.pager{display:flex;gap:.75rem;align-items:center;max-width:760px;margin-top:1rem;color:var(--muted)}
 </style>
 <a class="crumb" href="{% url 'home' %}">Back to home</a>
 <h1>Notifications</h1>
-<p class="lede">Updates about your reports and cases.</p>
+<p class="lede">Updates about your reports and cases. You have {{ unread_total }} unread notification{{ unread_total|pluralize }}.</p>
+
+<div class="note-tools">
+  <div class="tabs">
+    <a class="btn sm {% if show == 'all' %}primary{% else %}secondary{% endif %}" href="{% url 'notifications' %}">All</a>
+    <a class="btn sm {% if show == 'unread' %}primary{% else %}secondary{% endif %}" href="{% url 'notifications' %}?show=unread">Unread</a>
+  </div>
+  {% if unread_total %}
+  <form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}
+    <input type="hidden" name="show" value="{{ show }}">
+    <button type="submit" class="quiet">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
 
 <ul class="note-list">
 {% for n in items %}
   <li class="note {% if n.was_new %}new{% endif %}">
-    <span class="dot"></span>
-    <div>
-      {{ n.message }}
-      <small>{{ n.created_at|timesince }} ago{% if n.was_new %} &middot; new{% endif %}</small>
+    <span class="dot" aria-hidden="true"></span>
+    <div class="body">
+      <b>{{ n.heading }}</b>{% if n.was_new %} <span class="sr-only">(unread)</span>{% endif %}
+      <div>{{ n.message }}</div>
+      <small><time datetime="{{ n.created_at|date:'c' }}" title="{{ n.created_at|date:'j M Y, H:i' }}">{{ n.created_at|timesince }} ago</time>{% if n.was_new %} &middot; new{% endif %}</small>
+      <div class="note-actions">
+        {% if n.case_id %}
+        <form method="post" action="{% url 'notification_open' n.id %}">{% csrf_token %}
+          <button type="submit">View case #{{ n.case_id }}</button>
+        </form>
+        {% endif %}
+        {% if n.was_new %}
+        <form method="post" action="{% url 'notification_read' n.id %}">{% csrf_token %}
+          <input type="hidden" name="show" value="{{ show }}">
+          <input type="hidden" name="page" value="{{ page.number }}">
+          <button type="submit" class="quiet">Mark as read</button>
+        </form>
+        {% endif %}
+      </div>
     </div>
   </li>
 {% empty %}
-  <li class="note"><span class="dot"></span><div>No notifications yet.</div></li>
+  <li class="note"><span class="dot" aria-hidden="true"></span><div>{% if show == 'unread' %}No unread notifications.{% else %}No notifications yet.{% endif %}</div></li>
 {% endfor %}
 </ul>
+
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Notification pages">
+  {% if page.has_previous %}<a class="btn sm secondary" href="?{% if show == 'unread' %}show=unread&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn sm secondary" href="?{% if show == 'unread' %}show=unread&amp;{% endif %}page={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}

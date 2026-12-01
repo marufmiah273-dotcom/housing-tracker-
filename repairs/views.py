@@ -1,18 +1,27 @@
 import csv
+import logging
+import mimetypes
 from datetime import date, timedelta
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Prefetch
-from django.http import HttpResponse
+from django.http import HttpResponse, FileResponse
+from django.utils.text import get_valid_filename
+from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404, render, redirect
+from django.urls import reverse
+from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
 from . import compliance, workflow
 from .forms import AssignForm, DashboardFilterForm, ReportForm, StatusForm
-from .models import Case, AuditLog, DeadlineRule, Notification, RuleSet
-from .notifications import notify_assigned, notify_report_submitted
+from .models import Case, AuditLog, DeadlineRule, Notification, RuleSet, Report
+from .notifications import notification_link, notify_report_submitted
+
+logger = logging.getLogger(__name__)
 
 # Fallback: kono active rule set na thakle ei number gulo use hobe
 # (the numbers now live in compliance.py; this name is kept for older code)
@@ -36,6 +45,16 @@ def get_deadline_days(severity):
 
 def user_in_groups(user, names):
     return user.groups.filter(name__in=names).exists()
+
+
+def may_submit_as_tenant(user):
+    """Allow explicit tenants and legacy accounts with no assigned group.
+
+    Existing installations created tenant accounts before group assignment was
+    consistently enforced; ungrouped accounts retain that tenant behaviour.
+    Other named application roles are not allowed to submit tenant reports.
+    """
+    return user.is_staff or user_in_groups(user, ['Tenant']) or not user.groups.exists()
 
 
 def get_alert(case, today, risk_date):
@@ -81,6 +100,7 @@ def home(request):
         'is_staff_role': user_in_groups(request.user, ['Housing Officer', 'Manager']),
         'is_contractor': user_in_groups(request.user, ['Contractor']),
         'is_manager': user_in_groups(request.user, ['Manager']),
+        'is_tenant_role': 'Tenant' in set(groups) or (not request.user.groups.exists() and not request.user.is_staff),
         'today': today,
         'my_total': len(my_cases),
         'my_active': sum(1 for c in my_cases if c.status != 'completed'),
@@ -92,6 +112,8 @@ def home(request):
 
 @login_required
 def report_create(request):
+    if not may_submit_as_tenant(request.user):
+        raise PermissionDenied
     if request.method == 'POST':
         form = ReportForm(request.POST, request.FILES)
         if form.is_valid():
@@ -111,7 +133,12 @@ def report_create(request):
                 user=request.user,
                 action='Report submitted',
             )
-            notify_report_submitted(case)
+            try:
+                notify_report_submitted(case)
+            except Exception:
+                # The report is already saved; a notification problem must not
+                # show the tenant an error page for a report that was received.
+                logger.exception('Report notification failed for case_id=%s', case.pk)
             return redirect('report_done')
     else:
         form = ReportForm()
@@ -120,12 +147,16 @@ def report_create(request):
 
 @login_required
 def report_done(request):
+    if not may_submit_as_tenant(request.user):
+        raise PermissionDenied
     return render(request, 'report_done.html')
 
 
 @login_required
 def my_reports(request):
     """A tenant sees their own reports with progress, deadline countdown and history."""
+    if not may_submit_as_tenant(request.user):
+        raise PermissionDenied
     logs = Prefetch(
         'auditlog_set',
         queryset=AuditLog.objects.select_related('user').order_by('timestamp'),
@@ -144,8 +175,9 @@ def my_reports(request):
 
 
 @login_required
+@require_POST
 def case_feedback(request, case_id):
-    """Tenant rates a completed repair."""
+    """Tenant rates a completed repair (POST only: it changes data)."""
     case = get_object_or_404(Case, id=case_id, report__tenant=request.user)
     if request.method == 'POST' and case.status == 'completed':
         try:
@@ -163,8 +195,6 @@ def case_feedback(request, case_id):
 @login_required
 def my_report_pdf(request, case_id):
     """A tenant downloads a PDF copy of their own report."""
-    from django.http import HttpResponse
-
     from .pdf import build_case_pdf
 
     case = get_object_or_404(
@@ -175,6 +205,8 @@ def my_report_pdf(request, case_id):
     logs = list(case.auditlog_set.select_related('user').order_by('timestamp'))
     response = HttpResponse(build_case_pdf(case, logs), content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="report-{case.report.id}.pdf"'
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, no-store'
     return response
 
 
@@ -185,18 +217,26 @@ def profile(request):
 
     prof, _ = Profile.objects.get_or_create(user=request.user)
     saved = False
+    error = ''
     if request.method == 'POST':
-        request.user.email = request.POST.get('email', '').strip()[:254]
-        request.user.save(update_fields=['email'])
-        prof.phone = request.POST.get('phone', '').strip()[:30]
-        best = request.POST.get('best_time', 'any')
-        prof.best_time = best if best in ('morning', 'afternoon', 'any') else 'any'
-        prof.access_note = request.POST.get('access_note', '').strip()[:500]
-        prof.email_updates = 'email_updates' in request.POST
-        prof.app_alerts = 'app_alerts' in request.POST
-        prof.save()
-        saved = True
-    return render(request, 'profile.html', {'prof': prof, 'saved': saved})
+        email = request.POST.get('email', '').strip()[:254]
+        try:
+            if email:
+                validate_email(email)
+        except ValidationError:
+            error = 'Enter a valid email address or leave the field blank.'
+        if not error:
+            request.user.email = email
+            request.user.save(update_fields=['email'])
+            prof.phone = request.POST.get('phone', '').strip()[:30]
+            best = request.POST.get('best_time', 'any')
+            prof.best_time = best if best in ('morning', 'afternoon', 'any') else 'any'
+            prof.access_note = request.POST.get('access_note', '').strip()[:500]
+            prof.email_updates = 'email_updates' in request.POST
+            prof.app_alerts = 'app_alerts' in request.POST
+            prof.save()
+            saved = True
+    return render(request, 'profile.html', {'prof': prof, 'saved': saved, 'error': error})
 
 
 @login_required
@@ -225,7 +265,8 @@ def case_assign(request, case_id):
             except workflow.TransitionError as error:
                 form.add_error(None, str(error))
             else:
-                notify_assigned(case)
+                # The tenant and contractor are notified by signals.py when
+                # workflow.change_status() writes the "Assigned to" audit row.
                 return redirect('case_list')
         status_code = 400
     else:
@@ -354,11 +395,126 @@ def terms(request):
     return render(request, 'terms.html')
 
 
+NOTIFICATIONS_PER_PAGE = 20
+
+
 @login_required
 def notifications(request):
-    """Shows the user's notifications, then marks them as read."""
-    items = list(Notification.objects.filter(user=request.user).select_related('case')[:50])
-    for item in items:
+    """Notification history for the signed-in user only, newest first.
+
+    Viewing this page does not change anything (a GET request should never
+    change data). Notifications are marked read with the POST buttons below.
+    """
+    show = 'unread' if request.GET.get('show') == 'unread' else 'all'
+    queryset = Notification.objects.filter(user=request.user).select_related('case', 'case__report')
+    if show == 'unread':
+        queryset = queryset.filter(is_read=False)
+    page = Paginator(queryset, NOTIFICATIONS_PER_PAGE).get_page(request.GET.get('page'))
+    for item in page:
         item.was_new = not item.is_read
+        item.link = notification_link(item, request.user)
+    return render(request, 'notifications.html', {
+        'items': page,
+        'page': page,
+        'show': show,
+        'unread_total': Notification.objects.filter(user=request.user, is_read=False).count(),
+    })
+
+
+def _own_notification(request, notification_id):
+    """Only the owner can find a notification: anyone else gets 404, so the
+    id of another user's notification reveals nothing."""
+    return get_object_or_404(
+        Notification.objects.select_related('case', 'case__report'),
+        pk=notification_id, user=request.user,
+    )
+
+
+def _back_to_notifications(request):
+    """Return to the same page and filter the user was on (values checked)."""
+    url = reverse('notifications')
+    params = {}
+    if request.POST.get('show') == 'unread':
+        params['show'] = 'unread'
+    page = request.POST.get('page', '')
+    if page.isdigit() and int(page) > 1:
+        params['page'] = page
+    return url + ('?' + urlencode(params) if params else '')
+
+
+@login_required
+@require_POST
+def notification_read(request, notification_id):
+    """Mark one of the user's own notifications as read."""
+    note = _own_notification(request, notification_id)
+    if not note.is_read:
+        note.is_read = True
+        note.save(update_fields=['is_read'])
+    return redirect(_back_to_notifications(request))
+
+
+@login_required
+@require_POST
+def notification_open(request, notification_id):
+    """Mark a notification read and go to its repair case.
+
+    The destination page still does its own permission check.
+    """
+    note = _own_notification(request, notification_id)
+    if not note.is_read:
+        note.is_read = True
+        note.save(update_fields=['is_read'])
+    return redirect(notification_link(note, request.user))
+
+
+@login_required
+@require_POST
+def notifications_read_all(request):
+    """Mark every unread notification of this user (and nobody else) as read."""
     Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
-    return render(request, 'notifications.html', {'items': items})
+    return redirect(_back_to_notifications(request))
+
+@login_required
+def report_photo(request, report_id):
+    """Serve an uploaded image only to users authorised for its repair case."""
+    report = get_object_or_404(
+        Report.objects.select_related('tenant'),
+        pk=report_id,
+    )
+    if not report.photo:
+        from django.http import Http404
+        raise Http404('No photograph is attached to this report.')
+    case = Case.objects.filter(report_id=report.pk).only('contractor_id').first()
+    allowed = (
+        report.tenant_id == request.user.id
+        or (case is not None and case.contractor_id == request.user.id)
+        or user_in_groups(request.user, ['Housing Officer', 'Manager'])
+        or request.user.is_staff
+    )
+    if not allowed:
+        raise PermissionDenied
+    try:
+        report.photo.open('rb')
+    except (FileNotFoundError, OSError):
+        from django.http import Http404
+        raise Http404('The photograph could not be found.')
+    content_type = mimetypes.guess_type(report.photo.name)[0] or 'application/octet-stream'
+    filename = get_valid_filename(report.photo.name.split("/")[-1])
+    # Only the image types the upload form accepts are shown in the browser.
+    # Anything else (e.g. a file added by hand to the media folder) is only
+    # offered as a download, so it can never run as a web page.
+    disposition = 'inline' if content_type in ('image/jpeg', 'image/png', 'image/webp') else 'attachment'
+    response = FileResponse(report.photo, content_type=content_type)
+    response['Content-Disposition'] = f'{disposition}; filename="{filename}"'
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Content-Security-Policy'] = "default-src 'none'; sandbox"
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
+
+def permission_denied(request, exception=None):
+    return render(request, '403.html', status=403)
+
+
+def page_not_found(request, exception=None):
+    return render(request, '404.html', status=404)

@@ -37,7 +37,7 @@
 <p class="lede">Follow each repair from the day you reported it until it is completed.</p>
 
 {% for case in cases %}
-<section class="panel rep {% if case.deadline and case.deadline < today and case.status != 'completed' %}late{% endif %}">
+<section id="case-{{ case.id }}" class="panel rep {% if case.deadline and case.deadline < today and case.status != 'completed' %}late{% endif %}">
   <div class="rep-head">
     <div>
       <h2>Report #{{ case.report.id }}</h2>
@@ -50,7 +50,7 @@
   </div>
   <p>{{ case.report.description }}</p>
   {% if case.report.photo %}
-  <a href="{{ case.report.photo.url }}" target="_blank"><img class="rep-photo" src="{{ case.report.photo.url }}" alt="Photo of the problem"></a>
+  <a href="{% url 'report_photo' case.report.id %}" target="_blank"><img class="rep-photo" src="{% url 'report_photo' case.report.id %}" alt="Photo of the problem"></a>
   {% endif %}
 
   <ol class="steps">

@@ -5,3 +5,11 @@ db.sqlite3
 media/
 .pytest_cache/
 data.json
+.env
+.env.*
+!.env.example
+media/
+staticfiles/
+*.log
+.DS_Store
+.venv/

@@ -142,9 +142,11 @@ dd{margin:0 0 1rem}
     <nav class="nav">
       <div class="navlabel">Menu</div>
       <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</a>
+      {% if nav_tenant %}
       <a href="{% url 'report_create' %}" class="{% if request.resolver_match.url_name == 'report_create' or request.resolver_match.url_name == 'report_done' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Report a repair</a>
       <a href="{% url 'my_reports' %}" class="{% if request.resolver_match.url_name == 'my_reports' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/></svg>My reports</a>
-      <a href="{% url 'notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>Notifications{% if notif_count %}<span style="margin-left:auto;background:var(--red);color:#fff;border-radius:999px;padding:0 .5rem;font-size:.75rem;font-weight:700">{{ notif_count }}</span>{% endif %}</a>
+      {% endif %}
+      <a href="{% url 'notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>Notifications{% if notif_count %}<span style="margin-left:auto;background:var(--red);color:#fff;border-radius:999px;padding:0 .5rem;font-size:.75rem;font-weight:700" aria-label="{{ notif_count }} unread">{% if notif_count > 99 %}99+{% else %}{{ notif_count }}{% endif %}</span>{% endif %}</a>
       <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>My profile</a>
       {% if nav_staff %}
       <a href="{% url 'case_list' %}" class="{% if request.resolver_match.url_name == 'case_list' or request.resolver_match.url_name == 'case_assign' %}active{% endif %}"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All cases</a>
