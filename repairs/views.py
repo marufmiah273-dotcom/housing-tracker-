@@ -23,11 +23,11 @@ from .notifications import notification_link, notify_report_submitted
 
 logger = logging.getLogger(__name__)
 
-# Fallback: kono active rule set na thakle ei number gulo use hobe
+# Fallback numbers used when there is no active rule set
 # (the numbers now live in compliance.py; this name is kept for older code)
 DEADLINE_DAYS = compliance.FALLBACK_WORKING_DAYS
 
-# Deadline eto working day er moddhe hole "at risk"
+# A deadline within this many working days is shown as "at risk"
 AT_RISK_DAYS = 2
 
 STATUS_STEPS = ['reported', 'assigned', 'in_progress', 'completed']
@@ -281,7 +281,7 @@ def case_assign(request, case_id):
 def my_cases(request):
     if not user_in_groups(request.user, ['Contractor']):
         raise PermissionDenied
-    cases = Case.objects.filter(contractor=request.user).select_related('report').order_by('deadline')
+    cases = Case.objects.filter(contractor=request.user).select_related('report').order_by('deadline_at', 'deadline')
     return render(request, 'my_cases.html', {'cases': cases})
 
 
@@ -289,7 +289,7 @@ def my_cases(request):
 def case_update(request, case_id):
     if not user_in_groups(request.user, ['Contractor']):
         raise PermissionDenied
-    # Contractor shudhu nijer case pabe, onno der ta e 404 dekhabe
+    # A contractor can only open their own cases; any other case gives a 404
     case = get_object_or_404(Case.objects.select_related('report'), id=case_id, contractor=request.user)
     # Only the next valid step is offered: Assigned -> In Progress -> Completed.
     allowed = workflow.allowed_next_statuses(case, request.user)

@@ -16,7 +16,7 @@
       <td>{{ case.report.description|truncatechars:80 }}</td>
       <td><span class="sev {{ case.report.severity }}">{{ case.report.severity|capfirst }}</span></td>
       <td><span class="pill {{ case.status }}">{{ case.get_status_display }}</span></td>
-      <td>{{ case.deadline|date:"j M Y" }}</td>
+      <td>{% if case.deadline_unit == 'hours' and case.deadline_at %}{{ case.deadline_at|date:"j M Y, H:i" }}{% else %}{{ case.deadline|date:"j M Y" }}{% endif %}</td>
       <td>{% if case.status != 'completed' %}<a class="btn primary sm" href="{% url 'case_update' case.id %}">Update status</a>{% endif %}</td>
     </tr>
   {% empty %}

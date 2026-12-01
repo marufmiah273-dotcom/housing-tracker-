@@ -96,7 +96,7 @@ class RuleSet(models.Model):
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
-        # Ekshathe shudhu ekta rule set active thakbe
+        # Only one rule set can be active at a time
         if self.is_active:
             RuleSet.objects.exclude(pk=self.pk).update(is_active=False)
 
