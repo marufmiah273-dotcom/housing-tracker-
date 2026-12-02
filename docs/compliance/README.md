@@ -127,3 +127,24 @@ reported -> assigned -> in_progress -> completed
   not tracked.
 * The CSV "Demonstration-only rule" column reflects the rule's current flag in
   its rule set.
+
+## Additional Integration and Final Verification — 2 December 2026
+
+After the contributions of all three group members were merged, I performed additional integration testing and verification of the combined Repair Compliance Tracker.
+
+My additional contributions included:
+
+- Updating the local project from the GitHub main branch.
+- Resolving PostgreSQL database authentication and configuration issues.
+- Applying the four remaining database migrations.
+- Running the complete suite of 162 automated tests successfully.
+- Testing the complete repair lifecycle across the five user account types.
+- Verifying the compliance dashboard, deadline calculations and CSV export.
+- Testing notification delivery through the console backend, duplicate prevention and notification preferences.
+- Performing manual role-based access and photograph permission checks.
+- Improving the CSV column heading to distinguish the bank holiday calendar from the legal jurisdiction.
+- Updating the corresponding CSV automated test and testing documentation.
+
+Final regression testing returned 162 passed tests, zero failures and seven existing email deprecation warnings.
+
+These activities represent additional integration and quality assurance work beyond my original Member 2 development responsibilities.

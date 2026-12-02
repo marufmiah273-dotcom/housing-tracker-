@@ -279,7 +279,7 @@ def dashboard_stats(cases):
 
 CSV_HEADER = [
     'Case reference', 'Report ID', 'Reported at', 'Severity', 'Status',
-    'Rules region', 'Rule applied', 'Demonstration-only rule', 'Deadline',
+    'Bank holiday calendar', 'Rule applied', 'Demonstration-only rule', 'Deadline',
     'Completed at', 'Compliance outcome', 'Contractor', 'Description',
 ]
 

@@ -135,3 +135,35 @@ Date: 27 November 2026
 - Database connection: Successful.
 - All seven repairs migrations are applied.
 - No outstanding model migration changes detected.
+
+## Final Integrated Testing — 2 December 2026
+
+Following the integration of all three members' contributions, I performed additional system verification.
+
+### Automated testing
+
+- Full test suite: 162 passed, 0 failed.
+- CSV regression tests: 5 passed.
+- Notification preference tests: 6 passed.
+- Final regression testing after the CSV improvement: 162 passed in 49.13 seconds.
+- Seven existing email deprecation warnings remain.
+
+### Manual integration testing
+
+- All five user account types accessed successfully.
+- Complete repair lifecycle verified.
+- Deadline calculations and compliance dashboard verified.
+- Overdue and at-risk notifications verified.
+- Duplicate notification prevention verified.
+- PDF and CSV exports verified.
+- Selected role-based access restrictions verified.
+- Tenant feedback and notification preferences tested.
+- All eleven repairs database migrations successfully applied.
+
+### Final improvement
+
+Renamed the CSV column from "Rules region" to "Bank holiday calendar" to accurately describe the exported data. Updated the corresponding automated test without changing the deadline calculation logic or database structure.
+
+### Known limitations
+
+External email delivery was not tested because the application uses the console email backend during local development. Existing email deprecation warnings and remaining presentation improvements are allocated to the relevant group members for review.
