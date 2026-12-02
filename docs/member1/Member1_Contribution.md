@@ -439,3 +439,52 @@ The reported automated test results are from my local project
 execution, not estimated or generated test results.
 
 The earlier AI declaration in section 8 remains unchanged.
+
+## 16. GitHub CI verification and production configuration correction
+
+After pushing my improvements to GitHub, the automated tests passed,
+but the production settings check identified an email backend error
+(mail.E001).
+
+The initial MAILERS migration retained the console email backend
+as the default in both development and production.
+
+I corrected this by selecting the default email backend according
+to Django's DEBUG setting:
+
+- Development: console email backend.
+- Production: SMTP email backend.
+- Automated testing: in-memory email backend.
+- Explicit EMAIL_BACKEND environment variable overrides are preserved.
+
+I reproduced Member 3's GitHub production settings check locally
+using temporary environment variables.
+
+### Final verification after the correction
+
+| Check | Result |
+|---|---|
+| Python syntax check | Passed |
+| Production settings check | Passed, exit code 0 |
+| Production email backend error | Resolved |
+| Full automated regression tests | 181 passed |
+| Subtests | 22 passed |
+| Pytest failures | 0 |
+| Pytest warnings | 0 |
+| Test execution time | 52.56 seconds |
+| Git whitespace check | Passed |
+
+The existing HSTS preload warning (security.W021) remains unchanged
+because enabling browser preload is a separate deployment decision.
+
+Member 3's notification logic and GitHub Actions workflow were not
+modified. Member 2's deadline calculation engine remains unchanged.
+
+Live external SMTP delivery was not tested.
+
+This correction demonstrates the importance of testing both normal
+application functionality and production deployment configuration
+before merging changes into the main branch.
+
+The correction was prepared with assistance from ChatGPT and
+applied and verified locally by me.

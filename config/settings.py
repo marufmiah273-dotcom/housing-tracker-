@@ -161,8 +161,15 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@housing-tracker.local')
 # Configure email using Django's MAILERS setting.
 # Keep existing environment variables for deployment compatibility.
+# Use console email locally and SMTP in production by default.
+default_email_backend = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend'
+)
+
 email_backend = os.environ.get(
-    'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
+    'EMAIL_BACKEND', default_email_backend
 )
 
 # Capture outgoing messages in tests instead of making network calls.
