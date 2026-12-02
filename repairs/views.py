@@ -1,6 +1,7 @@
 import csv
 import logging
 import mimetypes
+from math import ceil
 from datetime import date, timedelta
 
 from django.contrib import messages
@@ -10,13 +11,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Prefetch
 from django.http import HttpResponse, FileResponse
 from django.utils.text import get_valid_filename
+from django.utils import timezone
 from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
 
-from . import compliance, workflow
+from . import compliance, deadlines, workflow
 from .forms import AssignForm, DashboardFilterForm, ReportForm, StatusForm
 from .models import Case, AuditLog, DeadlineRule, Notification, RuleSet, Report
 from .notifications import notification_link, notify_report_submitted
@@ -82,6 +84,48 @@ def working_days_left(today, deadline):
     return days
 
 
+def annotate_tenant_deadlines(cases):
+    """Prepare accurate deadline countdowns for tenant pages."""
+    now = timezone.now()
+    today = deadlines.local_date(now)
+    compliance.annotate_cases(cases, now=now)
+    calendars = {}
+
+    for case in cases:
+        deadline_at = compliance.effective_deadline_at(case)
+        case.left = 0
+        case.left_unit = 'working day'
+        case.deadline_is_today = False
+
+        if deadline_at is None:
+            continue
+
+        # Distinguish today's deadline from a future non-working day.
+        case.deadline_is_today = (
+            deadlines.local_date(deadline_at) == today
+        )
+
+        if case.deadline_unit == deadlines.HOURS:
+            # Round partial hours upwards for the countdown display.
+            seconds_left = (deadline_at - now).total_seconds()
+            case.left = max(0, ceil(seconds_left / 3600))
+            case.left_unit = 'hour'
+        else:
+            # Exclude weekends and regional bank holidays.
+            if case.rule_region not in calendars:
+                calendars[case.rule_region] = compliance.holidays_for(
+                    case.rule_region
+                )
+
+            case.left = deadlines.working_days_between(
+                today,
+                deadlines.local_date(deadline_at),
+                calendars[case.rule_region],
+            )
+
+    return cases
+
+
 @login_required
 def home(request):
     today = date.today()
@@ -92,7 +136,7 @@ def home(request):
     )
     latest = my_cases[0] if my_cases else None
     if latest:
-        latest.left = working_days_left(today, latest.deadline)
+        annotate_tenant_deadlines([latest])
         latest.step = STATUS_STEPS.index(latest.status)
     groups = request.user.groups.values_list('name', flat=True)
     return render(request, 'home.html', {
@@ -168,9 +212,9 @@ def my_reports(request):
         .order_by('-report__created_at')
     )
     today = date.today()
+    annotate_tenant_deadlines(cases)
     for case in cases:
         case.step = STATUS_STEPS.index(case.status)
-        case.left = working_days_left(today, case.deadline)
     return render(request, 'my_reports.html', {'cases': cases, 'today': today})
 
 
@@ -216,27 +260,58 @@ def profile(request):
     from .models import Profile
 
     prof, _ = Profile.objects.get_or_create(user=request.user)
+
+    # Match the Home page's tenant role rules.
+    # Legacy ungrouped non-staff accounts retain tenant behaviour.
+    is_tenant_role = (
+        user_in_groups(request.user, ['Tenant'])
+        or (
+            not request.user.groups.exists()
+            and not request.user.is_staff
+        )
+    )
+
     saved = False
     error = ''
+
     if request.method == 'POST':
         email = request.POST.get('email', '').strip()[:254]
+
         try:
             if email:
                 validate_email(email)
         except ValidationError:
             error = 'Enter a valid email address or leave the field blank.'
+
         if not error:
             request.user.email = email
             request.user.save(update_fields=['email'])
+
             prof.phone = request.POST.get('phone', '').strip()[:30]
-            best = request.POST.get('best_time', 'any')
-            prof.best_time = best if best in ('morning', 'afternoon', 'any') else 'any'
-            prof.access_note = request.POST.get('access_note', '').strip()[:500]
+
+            # Only tenant accounts can update tenant-specific fields.
+            # Preserve existing values for other roles.
+            if is_tenant_role:
+                best = request.POST.get('best_time', 'any')
+                prof.best_time = (
+                    best if best in ('morning', 'afternoon', 'any')
+                    else 'any'
+                )
+                prof.access_note = (
+                    request.POST.get('access_note', '').strip()[:500]
+                )
+
             prof.email_updates = 'email_updates' in request.POST
             prof.app_alerts = 'app_alerts' in request.POST
             prof.save()
             saved = True
-    return render(request, 'profile.html', {'prof': prof, 'saved': saved, 'error': error})
+
+    return render(request, 'profile.html', {
+        'prof': prof,
+        'saved': saved,
+        'error': error,
+        'is_tenant_role': is_tenant_role,
+    })
 
 
 @login_required

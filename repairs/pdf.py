@@ -38,7 +38,12 @@ def build_case_pdf(case, logs):
     report = case.report
     contractor = case.contractor.username if case.contractor else 'Not assigned'
     tenant = report.tenant.username if report.tenant else '-'
-    deadline = case.deadline.strftime('%d %b %Y') if case.deadline else '-'
+    if case.deadline_at is not None and case.deadline_unit == 'hours':
+        deadline = timezone.localtime(case.deadline_at).strftime('%d %b %Y, %H:%M')
+    elif case.deadline:
+        deadline = case.deadline.strftime('%d %b %Y')
+    else:
+        deadline = '-'
 
     story = [
         Paragraph('Repair Compliance Tracker', small),
