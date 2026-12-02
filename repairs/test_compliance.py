@@ -409,7 +409,7 @@ class CsvReportTest(TestCase):
         emergency = by_ref[f'Case #{self.emergency.id}']
         self.assertEqual(emergency['Severity'], 'Emergency')
         self.assertEqual(emergency['Status'], 'Reported')
-        self.assertEqual(emergency['Rules region'], 'England and Wales')
+        self.assertEqual(emergency['Bank holiday calendar'], 'England and Wales')
         self.assertEqual(emergency['Demonstration-only rule'], 'No')
         self.assertEqual(emergency['Compliance outcome'], 'On track')
         self.assertNotEqual(emergency['Deadline'], '')
