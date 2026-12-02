@@ -159,18 +159,47 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@housing-tracker.local')
-EMAIL_BACKEND = os.environ.get(
-    'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
+# Configure email using Django's MAILERS setting.
+# Keep existing environment variables for deployment compatibility.
+# Use console email locally and SMTP in production by default.
+default_email_backend = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend'
 )
-# Capture outgoing messages in the test process instead of making network calls.
+
+email_backend = os.environ.get(
+    'EMAIL_BACKEND', default_email_backend
+)
+
+# Capture outgoing messages in tests instead of making network calls.
 if any(arg in ('test', 'pytest') for arg in sys.argv):
-    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
-EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes', 'on')
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', os.environ.get('EMAIL_USER', ''))
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', os.environ.get('EMAIL_PASSWORD', ''))
-EMAIL_TIMEOUT = 10
+    email_backend = 'django.core.mail.backends.locmem.EmailBackend'
+
+email_options = {}
+
+if email_backend == 'django.core.mail.backends.smtp.EmailBackend':
+    email_options = {
+        'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com'),
+        'port': int(os.environ.get('EMAIL_PORT', '587')),
+        'use_tls': os.environ.get(
+            'EMAIL_USE_TLS', 'True'
+        ).lower() in ('1', 'true', 'yes', 'on'),
+        'username': os.environ.get(
+            'EMAIL_HOST_USER', os.environ.get('EMAIL_USER', '')
+        ),
+        'password': os.environ.get(
+            'EMAIL_HOST_PASSWORD', os.environ.get('EMAIL_PASSWORD', '')
+        ),
+        'timeout': 10,
+    }
+
+MAILERS = {
+    'default': {
+        'BACKEND': email_backend,
+        'OPTIONS': email_options,
+    },
+}
 # Used to build the link at the bottom of notification emails.
 SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')
 

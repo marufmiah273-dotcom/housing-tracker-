@@ -15,7 +15,11 @@
 </style>
 <a class="crumb" href="{% url 'home' %}">Back to home</a>
 <h1>My profile</h1>
-<p class="lede">Your contact details help the contractor reach you.</p>
+{% if is_tenant_role %}
+  <p class="lede">Your contact details help the contractor reach you.</p>
+{% else %}
+  <p class="lede">Manage your contact details and notification preferences.</p>
+{% endif %}
 {% if saved %}<div class="saved">Saved.</div>{% endif %}
 {% if error %}<div class="saved" role="alert">{{ error }}</div>{% endif %}
 <form method="post">
@@ -25,13 +29,15 @@
     <div class="prow"><span class="av">{{ user.username|slice:":1" }}</span><div><strong>{{ user.username }}</strong><br><span class="muted">{% for g in user.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}No role{% endfor %}</span></div></div>
     <p><label for="email">Email</label><input type="email" id="email" name="email" value="{{ user.email }}"></p>
     <p><label for="phone">Phone number</label><input type="text" id="phone" name="phone" value="{{ prof.phone }}"></p>
-    <p><label for="best_time">Best time to visit</label>
-      <select id="best_time" name="best_time">
-        <option value="morning" {% if prof.best_time == 'morning' %}selected{% endif %}>Morning (8am to 12pm)</option>
-        <option value="afternoon" {% if prof.best_time == 'afternoon' %}selected{% endif %}>Afternoon (12pm to 5pm)</option>
-        <option value="any" {% if prof.best_time == 'any' %}selected{% endif %}>Any time</option>
-      </select></p>
-    <p><label for="access_note">Access note for the contractor</label><textarea id="access_note" name="access_note" style="min-height:4rem">{{ prof.access_note }}</textarea></p>
+    {% if is_tenant_role %}
+      <p><label for="best_time">Best time to visit</label>
+        <select id="best_time" name="best_time">
+          <option value="morning" {% if prof.best_time == 'morning' %}selected{% endif %}>Morning (8am to 12pm)</option>
+          <option value="afternoon" {% if prof.best_time == 'afternoon' %}selected{% endif %}>Afternoon (12pm to 5pm)</option>
+          <option value="any" {% if prof.best_time == 'any' %}selected{% endif %}>Any time</option>
+        </select></p>
+      <p><label for="access_note">Access note for the contractor</label><textarea id="access_note" name="access_note" style="min-height:4rem">{{ prof.access_note }}</textarea></p>
+    {% endif %}
     <button type="submit">Save changes</button>
   </div>
   <div class="panel"><h2>Notifications</h2>

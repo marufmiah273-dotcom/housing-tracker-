@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}My reports{% endblock %}
 {% block content %}
@@ -37,7 +38,7 @@
 <p class="lede">Follow each repair from the day you reported it until it is completed.</p>
 
 {% for case in cases %}
-<section id="case-{{ case.id }}" class="panel rep {% if case.deadline and case.deadline < today and case.status != 'completed' %}late{% endif %}">
+<section id="case-{{ case.id }}" class="panel rep {% if case.compliance == 'overdue' %}late{% endif %}">
   <div class="rep-head">
     <div>
       <h2>Report #{{ case.report.id }}</h2>
@@ -60,15 +61,38 @@
     <li class="{% if case.step >= 3 %}done{% endif %}">Completed</li>
   </ol>
 
-  {% if case.deadline %}
-  <p>Deadline: <strong>{{ case.deadline|date:"j M Y" }}</strong>
-    {% if case.status == 'completed' %}<span class="cd">Completed</span>
-    {% elif case.deadline < today %}<span class="cd bad">Overdue</span>
-    {% elif case.left == 0 %}<span class="cd warn">Due today</span>
-    {% else %}<span class="cd {% if case.left <= 2 %}warn{% endif %}">{{ case.left }} working day{{ case.left|pluralize }} left</span>
+  <p>Deadline:
+    <strong>
+      {% if case.deadline_unit == 'hours' and case.deadline_at %}
+        {{ case.deadline_at|date:"j M Y, H:i" }}
+      {% elif case.deadline %}
+        {{ case.deadline|date:"j M Y" }}
+      {% elif case.deadline_at %}
+        {{ case.deadline_at|date:"j M Y" }}
+      {% else %}
+        &mdash;
+      {% endif %}
+    </strong>
+    {% if case.status == 'completed' %}
+      <span class="cd">Completed</span>
+    {% elif case.compliance == 'no_deadline' %}
+      <span class="cd">No deadline</span>
+    {% elif case.compliance == 'overdue' %}
+      <span class="cd bad">Overdue</span>
+    {% elif case.left == 0 %}
+      <span class="cd warn">
+        {% if case.left_unit == 'hour' %}
+          Due now
+        {% elif case.deadline_is_today %}
+          Due today
+        {% else %}
+          0 working days left
+        {% endif %}
+      </span>
+    {% else %}
+      <span class="cd {% if case.compliance == 'at_risk' %}warn{% endif %}">{{ case.left }} {{ case.left_unit }}{{ case.left|pluralize }} left</span>
     {% endif %}
   </p>
-  {% endif %}
 
   <h3>History</h3>
   <ul class="timeline">
