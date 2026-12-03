@@ -15,16 +15,12 @@
 
 ## Warnings
 
-* Django 6.1 warns that `EMAIL_BACKEND`, `EMAIL_HOST` and the other `EMAIL_*` settings
-  are deprecated in favour of the new `MAILERS` setting (removal planned for 2028).
-  They still work. Switching to `MAILERS` is a future task. The earlier
-  "Latest" version had started a `MAILERS` setup, but it was replaced when the
-  settings moved to environment variables.
+* The email configuration uses `MAILERS`. The combined branch passed 181 tests and 22 subtests with no deprecation warnings. External SMTP delivery remains unverified.
 
 ## Functional limitations
 
-* Reminders depend on Windows Task Scheduler (or cron) running `send_alerts`. Nothing runs if the computer is off.
-* While an email is sent during a status change, the case row stays locked (up to `EMAIL_TIMEOUT` = 10 s). A task queue would remove this.
+* Automatic reminders and failed-email retries require scheduled runs of `send_alerts` and `retry_failed_notifications`. No matching Windows Task Scheduler tasks were found on the development PC, so unattended execution remains unverified there.
+* Email sending holds the notification delivery row lock until the result is recorded. The SMTP backend has a 10-second timeout for individual blocking operations.
 * Notification links send each role to the most relevant existing page. There is no separate "case detail" page for tenants; they go to their report's section on My reports.
 * At-risk and overdue alerts go to every officer and manager, not just one assigned officer (the project has no "case owner" officer field).
 * The notifications page shows times as "x hours ago" (exact time on hover).

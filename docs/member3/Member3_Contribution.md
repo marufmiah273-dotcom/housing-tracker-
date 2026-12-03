@@ -276,3 +276,12 @@ except Exception:
 | How does your work use Member 2's? | `send_alerts` calls `compliance.case_state()`; notifications react to audit-log rows written by `workflow.change_status()`. Deadline logic was not changed. |
 | What would you improve? | Login rate limiting, cloud private storage for photos, a proper task queue, real SMTP testing, accessibility audit. See `Known_Issues.md`. |
 | How did you use AI? | Be honest and specific: see `AI_Assistance_Disclosure.md`. |
+
+## 11. Final Member 3 changes on 2 December 2026
+
+- In `repairs/notifications.py`, I formatted deadlines in assignment emails and overdue or at-risk alerts. Date-only deadlines now use a readable date. Alerts with a timestamp show London local time and the time-zone abbreviation. Missing deadlines display as `Not set`.
+- I tested a Django `MAILERS` migration on my branch and verified that it cleared the seven email deprecation warnings. The final branch uses the `MAILERS` configuration already merged into `main`, which defaults to console email in development and SMTP in production.
+
+On my branch, all 70 Member 3 tests passed, covering notification preferences, duplicate prevention, failed-email retries, and photo and role-based access. After merging the latest `main`, the full suite passed 181 tests and 22 subtests with no warnings reported. The Django system and migration consistency checks also passed. See `Testing_Report.md` for the results and sample deadline output.
+
+External SMTP delivery and unattended Windows Task Scheduler execution remain unverified on my development PC.

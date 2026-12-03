@@ -1,4 +1,5 @@
 """Preference-aware, idempotent notification delivery with retryable email."""
+from datetime import datetime
 import hashlib
 import logging
 
@@ -8,6 +9,7 @@ from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateformat import format as date_format
 
 from .models import AlertDelivery, Case, Notification, NotificationDelivery
 
@@ -173,11 +175,22 @@ def notify_report_submitted(case):
                  event_key=f'case:{case.pk}:report-submitted:staff',
                  title='New repair report')
 
+def _format_deadline(value):
+    if value is None:
+        return 'Not set'
+    if isinstance(value, datetime):
+        if timezone.is_aware(value):
+            local_value = timezone.localtime(value, timezone.get_default_timezone())
+            return date_format(local_value, 'j F Y, H:i T')
+        return date_format(value, 'j F Y, H:i')
+    return date_format(value, 'j F Y')
+
 
 def notify_assigned(case):
     report = case.report
     message = f'Case #{case.id}: Assigned to {case.contractor.username if case.contractor else "a contractor"}.'
-    body = f'Case #{case.id} ({report.severity}) is assigned. Deadline: {case.deadline}.'
+    deadline = _format_deadline(case.deadline)
+    body = f'Case #{case.id} ({report.severity}) is assigned. Deadline: {deadline}.'
     notify_users([report.tenant, case.contractor], message, case,
                  email_subject=f'Case #{case.id} assigned', email_body=body,
                  event_key=f'case:{case.pk}:assigned:{case.contractor_id or "unassigned"}',
@@ -196,20 +209,19 @@ def notify_status_changed(case, status, event_key=None):
                  email_subject=f'Case #{case.id}: {label}', email_body=message,
                  event_key=event_key or f'case:{case.pk}:status:{status}', title=title)
 
-
 def notify_case_alert(case, alert):
     alert_type = 'overdue' if alert == 'OVERDUE' else 'at_risk'
     # Keep the existing case/alert marker for auditability, but never use its
     # existence to suppress retries of failed per-recipient deliveries.
     AlertDelivery.objects.get_or_create(case=case, alert_type=alert_type)
     label = 'overdue' if alert_type == 'overdue' else 'at risk'
-    message = f'Case #{case.id} is {label}. Deadline: {case.deadline_at or case.deadline}.'
+    deadline = _format_deadline(case.deadline_at or case.deadline)
+    message = f'Case #{case.id} is {label}. Deadline: {deadline}.'
     recipients = list(staff_users()) + [case.report.tenant, case.contractor]
     notify_users(recipients, message, case,
                  email_subject=f'Repair case #{case.id} is {label}', email_body=message,
                  event_key=f'case:{case.pk}:deadline-alert:{alert_type}',
                  title='Repair overdue' if alert_type == 'overdue' else 'Deadline approaching')
-
 
 def retry_failed_email_deliveries(limit=100):
     """Retry persisted failed email payloads without resending successful ones."""
