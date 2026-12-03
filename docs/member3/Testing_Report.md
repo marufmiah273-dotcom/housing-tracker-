@@ -141,3 +141,20 @@ That folder is ignored by Git.)
    `python -m pytest repairs/test_member3_integration.py::AccessControlTests -q`.
 3. Decide whether the **code** or the **test** is wrong. Don't weaken a security test just to make it pass.
 4. Record what failed and how you fixed it. That counts as development evidence, and the brief rewards reflection.
+
+## 7. Member 3 verification on 2 December 2026
+
+| Check | Observed result |
+|---|---|
+| Full suite before changes | 162 passed, with seven Django email deprecation warnings |
+| Member 3 suites after the deadline formatting change | 70 passed, with the same seven warnings |
+| Member 3 suites after migrating email settings to `MAILERS` | 70 passed, with no warnings reported |
+| Final full suite | 162 passed, with no warnings reported |
+| Django system check | No issues identified |
+| Migration consistency check | No changes detected |
+
+The passing Member 3 tests covered notification preferences, duplicate prevention, overdue alerts, failed-email retries, protected photo access, image upload validation, and role-based access.
+
+A separate Django shell check produced `2 December 2026` for a date-only deadline, `1 July 2026, 14:30 BST` for a timestamp at 13:30 UTC, and `Not set` for a missing deadline.
+
+External SMTP delivery was not tested. The Windows Task Scheduler check found no matching alert or retry tasks on the development PC, so unattended execution remains unverified there.

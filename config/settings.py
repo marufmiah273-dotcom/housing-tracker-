@@ -159,18 +159,27 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@housing-tracker.local')
-EMAIL_BACKEND = os.environ.get(
+_email_backend = os.environ.get(
     'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
 )
+
 # Capture outgoing messages in the test process instead of making network calls.
 if any(arg in ('test', 'pytest') for arg in sys.argv):
-    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
-EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
-EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes', 'on')
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', os.environ.get('EMAIL_USER', ''))
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', os.environ.get('EMAIL_PASSWORD', ''))
-EMAIL_TIMEOUT = 10
+    _email_backend = 'django.core.mail.backends.locmem.EmailBackend'
+
+MAILERS = {'default': {'BACKEND': _email_backend}}
+
+if _email_backend == 'django.core.mail.backends.smtp.EmailBackend':
+    MAILERS['default']['OPTIONS'] = {
+        'host': os.environ.get('EMAIL_HOST', 'smtp.gmail.com'),
+        'port': int(os.environ.get('EMAIL_PORT', '587')),
+        'use_tls': os.environ.get('EMAIL_USE_TLS', 'True').lower() in (
+            '1', 'true', 'yes', 'on',
+        ),
+        'username': os.environ.get('EMAIL_HOST_USER', os.environ.get('EMAIL_USER', '')),
+        'password': os.environ.get('EMAIL_HOST_PASSWORD', os.environ.get('EMAIL_PASSWORD', '')),
+        'timeout': 10,
+    }
 # Used to build the link at the bottom of notification emails.
 SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')
 
