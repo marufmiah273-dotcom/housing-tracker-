@@ -63,4 +63,5 @@ jobs:
           export DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')"
           export DJANGO_ALLOWED_HOSTS=tracker.example.org
           export DJANGO_CSRF_TRUSTED_ORIGINS=https://tracker.example.org
+          export EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
           python manage.py check --deploy
