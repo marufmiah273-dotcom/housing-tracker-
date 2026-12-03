@@ -15,7 +15,7 @@
 
 ## Warnings
 
-* The email configuration now uses `MAILERS`. All 162 tests passed with no deprecation warnings. External SMTP delivery remains unverified.
+* The email configuration uses `MAILERS`. The combined branch passed 181 tests and 22 subtests with no deprecation warnings. External SMTP delivery remains unverified.
 
 ## Functional limitations
 

@@ -280,8 +280,8 @@ except Exception:
 ## 11. Final Member 3 changes on 2 December 2026
 
 - In `repairs/notifications.py`, I formatted deadlines in assignment emails and overdue or at-risk alerts. Date-only deadlines now use a readable date. Alerts with a timestamp show London local time and the time-zone abbreviation. Missing deadlines display as `Not set`.
-- In `config/settings.py`, I migrated the deprecated Django email settings to `MAILERS`. The configuration still uses the existing environment variable names and keeps the console backend default, the in-memory test backend, and the 10-second SMTP timeout.
+- I tested a Django `MAILERS` migration on my branch and verified that it cleared the seven email deprecation warnings. The final branch uses the `MAILERS` configuration already merged into `main`, which defaults to console email in development and SMTP in production.
 
-On my branch, all 70 Member 3 tests passed, covering notification preferences, duplicate prevention, failed-email retries, and photo and role-based access. The final full suite passed all 162 tests with no warnings reported. The Django system and migration consistency checks also passed. See `Testing_Report.md` for the results and sample deadline output.
+On my branch, all 70 Member 3 tests passed, covering notification preferences, duplicate prevention, failed-email retries, and photo and role-based access. After merging the latest `main`, the full suite passed 181 tests and 22 subtests with no warnings reported. The Django system and migration consistency checks also passed. See `Testing_Report.md` for the results and sample deadline output.
 
 External SMTP delivery and unattended Windows Task Scheduler execution remain unverified on my development PC.

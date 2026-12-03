@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
@@ -43,11 +44,39 @@
     <div>
       <h2>Latest: {{ latest.report.description|truncatechars:60 }}</h2>
       <p class="muted" style="margin:.2rem 0 0">Report #{{ latest.report.id }} &middot; {{ latest.get_status_display }}</p>
+      <p class="muted" style="margin:.2rem 0 0">
+        Deadline:
+        <strong>
+          {% if latest.deadline_unit == 'hours' and latest.deadline_at %}
+            {{ latest.deadline_at|date:"j M Y, H:i" }}
+          {% elif latest.deadline %}
+            {{ latest.deadline|date:"j M Y" }}
+          {% elif latest.deadline_at %}
+            {{ latest.deadline_at|date:"j M Y" }}
+          {% else %}
+            &mdash;
+          {% endif %}
+        </strong>
+      </p>
     </div>
-    {% if latest.status == 'completed' %}<span class="cd">Completed</span>
-    {% elif latest.deadline and latest.deadline < today %}<span class="cd bad">Overdue</span>
-    {% elif latest.deadline and latest.left == 0 %}<span class="cd warn">Due today</span>
-    {% elif latest.deadline %}<span class="cd {% if latest.left <= 2 %}warn{% endif %}">{{ latest.left }} working day{{ latest.left|pluralize }} left</span>
+    {% if latest.status == 'completed' %}
+      <span class="cd">Completed</span>
+    {% elif latest.compliance == 'no_deadline' %}
+      <span class="cd">No deadline</span>
+    {% elif latest.compliance == 'overdue' %}
+      <span class="cd bad">Overdue</span>
+    {% elif latest.left == 0 %}
+      <span class="cd warn">
+        {% if latest.left_unit == 'hour' %}
+          Due now
+        {% elif latest.deadline_is_today %}
+          Due today
+        {% else %}
+          0 working days left
+        {% endif %}
+      </span>
+    {% else %}
+      <span class="cd {% if latest.compliance == 'at_risk' %}warn{% endif %}">{{ latest.left }} {{ latest.left_unit }}{{ latest.left|pluralize }} left</span>
     {% endif %}
   </div>
   <ul class="mini">

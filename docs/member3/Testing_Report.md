@@ -149,7 +149,8 @@ That folder is ignored by Git.)
 | Full suite before changes | 162 passed, with seven Django email deprecation warnings |
 | Member 3 suites after the deadline formatting change | 70 passed, with the same seven warnings |
 | Member 3 suites after migrating email settings to `MAILERS` | 70 passed, with no warnings reported |
-| Final full suite | 162 passed, with no warnings reported |
+| Full suite before merging the latest `main` | 162 passed, with no warnings reported |
+| Full suite after resolving the merge with `main` | 181 passed and 22 subtests passed, with no warnings reported |
 | Django system check | No issues identified |
 | Migration consistency check | No changes detected |
 
