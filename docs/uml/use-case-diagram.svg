@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="1620" viewBox="0 0 1860 1620" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#222" stroke-width="1.4"/></marker><marker id="tri" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L19,10 L1,19 Z" fill="#fff" stroke="#222" stroke-width="1.4"/></marker></defs>
+<rect width="1860" height="1620" fill="#ffffff"/>
+<text x="930.0" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#111">Use Case Diagram: Repair Compliance Tracker</text>
+<rect x="330" y="64" width="1270" height="1506" fill="#ffffff" stroke="#222" stroke-width="2"/>
+<text x="1586" y="88" text-anchor="end" font-size="15" font-weight="bold" fill="#111">System: Repair Compliance Tracker</text>
+<rect x="350" y="92" width="770" height="132" rx="12" fill="#f8f9fa" stroke="#495057" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="112" font-size="14" font-weight="bold" fill="#495057">Public (no login needed)</text>
+<rect x="350" y="232" width="770" height="214" rx="12" fill="#f1f3f5" stroke="#868e96" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="252" font-size="14" font-weight="bold" fill="#868e96">All logged-in users</text>
+<rect x="350" y="466" width="770" height="244" rx="12" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="486" font-size="14" font-weight="bold" fill="#1c7ed6">Tenant</text>
+<rect x="350" y="726" width="770" height="174" rx="12" fill="#ebfbee" stroke="#2f9e44" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="746" font-size="14" font-weight="bold" fill="#2f9e44">Contractor</text>
+<rect x="350" y="916" width="770" height="174" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="936" font-size="14" font-weight="bold" fill="#e8590c">Housing Officer</text>
+<rect x="350" y="1106" width="770" height="174" rx="12" fill="#f3f0ff" stroke="#7048e8" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="1126" font-size="14" font-weight="bold" fill="#7048e8">Manager</text>
+<rect x="350" y="1296" width="770" height="254" rx="12" fill="#fff0f6" stroke="#c2255c" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="362" y="1316" font-size="14" font-weight="bold" fill="#c2255c">Administrator</text>
+<rect x="1150" y="466" width="430" height="814" rx="12" fill="#fff9db" stroke="#e67700" stroke-width="1.3" stroke-dasharray="2,0"/>
+<text x="1162" y="486" font-size="14" font-weight="bold" fill="#e67700">Automatic system tasks</text>
+<line x1="117.0" y1="142.0" x2="416.3" y2="141.3" stroke="#222" stroke-width="1.4"/>
+<line x1="117.0" y1="142.0" x2="428.3" y2="179.0" stroke="#222" stroke-width="1.4"/>
+<line x1="117.0" y1="327.0" x2="468.7" y2="286.0" stroke="#222" stroke-width="1.4"/>
+<line x1="117.0" y1="327.0" x2="434.8" y2="336.4" stroke="#222" stroke-width="1.4"/>
+<line x1="117.0" y1="327.0" x2="455.9" y2="389.7" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="597.0" x2="449.8" y2="552.9" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="597.0" x2="446.9" y2="631.4" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="812.0" x2="447.9" y2="787.9" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="812.0" x2="440.1" y2="839.0" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1002.0" x2="458.9" y2="976.6" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1002.0" x2="447.0" y2="1028.6" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1207.0" x2="449.6" y2="1172.8" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1207.0" x2="421.2" y2="1222.8" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1412.0" x2="456.4" y2="1366.4" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1412.0" x2="417.1" y2="1416.4" stroke="#222" stroke-width="1.4"/>
+<line x1="247.0" y1="1412.0" x2="491.5" y2="1481.8" stroke="#222" stroke-width="1.4"/>
+<line x1="1723.0" y1="902.0" x2="1404.7" y2="907.9" stroke="#222" stroke-width="1.4"/>
+<line x1="1723.0" y1="902.0" x2="1498.3" y2="1013.5" stroke="#222" stroke-width="1.4"/>
+<line x1="1723.0" y1="1152.0" x2="1420.9" y2="1164.6" stroke="#222" stroke-width="1.4"/>
+<line x1="1723.0" y1="1152.0" x2="1505.9" y2="1064.5" stroke="#222" stroke-width="1.4"/>
+<line x1="1723.0" y1="1367.0" x2="1081.7" y2="1381.9" stroke="#222" stroke-width="1.4"/>
+<line x1="848.7" y1="513.0" x2="700.3" y2="521.6" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="876.5" y1="585.1" x2="672.2" y2="550.1" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="687.8" y1="650.0" x2="1181.0" y2="650.0" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="629.8" y1="676.4" x2="1218.9" y2="884.9" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="681.8" y1="864.5" x2="1179.0" y2="901.7" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="654.8" y1="1024.9" x2="1193.6" y2="927.4" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="1290.0" y1="1138.0" x2="1290.0" y2="942.0" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="815.0" y1="1155.0" x2="681.9" y2="1155.0" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<line x1="830.8" y1="1395.6" x2="684.5" y2="1408.5" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/>
+<path d="M95,444 L84,444 L95,424 L106,444 Z" fill="#fff" stroke="#222" stroke-width="1.4"/>
+<line x1="95" y1="444" x2="95" y2="1412" stroke="#222" stroke-width="1.4"/>
+<line x1="95" y1="597" x2="203" y2="597" stroke="#222" stroke-width="1.4"/>
+<line x1="95" y1="812" x2="203" y2="812" stroke="#222" stroke-width="1.4"/>
+<line x1="95" y1="1002" x2="203" y2="1002" stroke="#222" stroke-width="1.4"/>
+<line x1="95" y1="1412" x2="203" y2="1412" stroke="#222" stroke-width="1.4"/>
+<line x1="225" y1="1167" x2="225" y2="1076" stroke="#222" stroke-width="1.4" marker-end="url(#tri)"/>
+<line x1="95" y1="287" x2="95" y2="216" stroke="#222" stroke-width="1.4" marker-end="url(#tri)"/>
+<path d="M1160,96 L1548,96 L1570,118 L1570,434 L1160,434 Z" fill="#fffbe6" stroke="#555" stroke-width="1.3"/>
+<path d="M1548,96 L1548,118 L1570,118" fill="none" stroke="#555" stroke-width="1.3"/>
+<text x="1174" y="122" font-size="15" font-weight="bold" fill="#111">Key notes</text>
+<text x="1174" y="148.0" font-size="13" fill="#222" xml:space="preserve">1. There is no self-registration. The</text>
+<text x="1174" y="169.5" font-size="13" fill="#222" xml:space="preserve">    Administrator creates every account and</text>
+<text x="1174" y="191.0" font-size="13" fill="#222" xml:space="preserve">    adds it to a role group.</text>
+<text x="1174" y="212.5" font-size="13" fill="#222" xml:space="preserve">2. Every role inherits the use cases of</text>
+<text x="1174" y="234.0" font-size="13" fill="#222" xml:space="preserve">    Logged-in User (and Visitor).</text>
+<text x="1174" y="255.5" font-size="13" fill="#222" xml:space="preserve">3. Each page checks the user's role. A</text>
+<text x="1174" y="277.0" font-size="13" fill="#222" xml:space="preserve">    contractor only sees cases assigned to them.</text>
+<text x="1174" y="298.5" font-size="13" fill="#222" xml:space="preserve">4. Repair photos and PDFs are only shown</text>
+<text x="1174" y="320.0" font-size="13" fill="#222" xml:space="preserve">    to authorised users.</text>
+<text x="1174" y="341.5" font-size="13" fill="#222" xml:space="preserve">5. Notifications follow each user's app and</text>
+<text x="1174" y="363.0" font-size="13" fill="#222" xml:space="preserve">    email alert settings.</text>
+<text x="1174" y="384.5" font-size="13" fill="#222" xml:space="preserve">6. Deadlines use the active rule set (England</text>
+<text x="1174" y="406.0" font-size="13" fill="#222" xml:space="preserve">    or Scotland) and regional bank holidays.</text>
+<ellipse cx="555" cy="141" rx="138.7" ry="24" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<text x="555" y="146.4" text-anchor="middle" font-size="15" fill="#111">Log in (accept terms)</text>
+<ellipse cx="555" cy="194" rx="162.5" ry="24" fill="#ffffff" stroke="#495057" stroke-width="2"/>
+<text x="555" y="199.4" text-anchor="middle" font-size="15" fill="#111">View terms and conditions</text>
+<ellipse cx="555" cy="276" rx="95.0" ry="24" fill="#ffffff" stroke="#868e96" stroke-width="2"/>
+<text x="555" y="281.4" text-anchor="middle" font-size="15" fill="#111">Log out</text>
+<ellipse cx="555" cy="340" rx="120.9" ry="32" fill="#ffffff" stroke="#868e96" stroke-width="2"/>
+<text x="555" y="336.4" text-anchor="middle" font-size="15" fill="#111">View notifications</text>
+<text x="555" y="354.4" text-anchor="middle" font-size="15" fill="#111">and mark as read</text>
+<ellipse cx="555" cy="408" rx="120.9" ry="32" fill="#ffffff" stroke="#868e96" stroke-width="2"/>
+<text x="555" y="404.4" text-anchor="middle" font-size="15" fill="#111">Manage profile and</text>
+<text x="555" y="422.4" text-anchor="middle" font-size="15" fill="#111">alert settings</text>
+<ellipse cx="555" cy="530" rx="150.6" ry="32" fill="#ffffff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="555" y="526.4" text-anchor="middle" font-size="15" fill="#111">Track my reports</text>
+<text x="555" y="544.4" text-anchor="middle" font-size="15" fill="#111">(progress and deadline)</text>
+<ellipse cx="970" cy="506" rx="126.9" ry="24" fill="#ffffff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="970" y="511.4" text-anchor="middle" font-size="15" fill="#111">Download report PDF</text>
+<ellipse cx="975" cy="602" rx="138.7" ry="24" fill="#ffffff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="975" y="607.4" text-anchor="middle" font-size="15" fill="#111">Rate completed repair</text>
+<ellipse cx="555" cy="650" rx="132.8" ry="32" fill="#ffffff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="555" y="646.4" text-anchor="middle" font-size="15" fill="#111">Submit repair report</text>
+<text x="555" y="664.4" text-anchor="middle" font-size="15" fill="#111">(optional photo)</text>
+<ellipse cx="555" cy="775" rx="126.9" ry="24" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<text x="555" y="780.4" text-anchor="middle" font-size="15" fill="#111">View assigned cases</text>
+<ellipse cx="555" cy="855" rx="132.8" ry="32" fill="#ffffff" stroke="#2f9e44" stroke-width="2"/>
+<text x="555" y="851.4" text-anchor="middle" font-size="15" fill="#111">Update repair status</text>
+<text x="555" y="869.4" text-anchor="middle" font-size="15" fill="#111">(start / complete)</text>
+<ellipse cx="555" cy="965" rx="103.1" ry="32" fill="#ffffff" stroke="#e8590c" stroke-width="2"/>
+<text x="555" y="961.4" text-anchor="middle" font-size="15" fill="#111">View and search</text>
+<text x="555" y="979.4" text-anchor="middle" font-size="15" fill="#111">all cases</text>
+<ellipse cx="555" cy="1043" rx="120.9" ry="32" fill="#ffffff" stroke="#e8590c" stroke-width="2"/>
+<text x="555" y="1039.4" text-anchor="middle" font-size="15" fill="#111">Assign or reassign</text>
+<text x="555" y="1057.4" text-anchor="middle" font-size="15" fill="#111">contractor</text>
+<ellipse cx="555" cy="1155" rx="126.9" ry="32" fill="#ffffff" stroke="#7048e8" stroke-width="2"/>
+<text x="555" y="1151.4" text-anchor="middle" font-size="15" fill="#111">View compliance</text>
+<text x="555" y="1169.4" text-anchor="middle" font-size="15" fill="#111">dashboard (filters)</text>
+<ellipse cx="930" cy="1155" rx="115.0" ry="32" fill="#ffffff" stroke="#7048e8" stroke-width="2"/>
+<text x="930" y="1151.4" text-anchor="middle" font-size="15" fill="#111">Export compliance</text>
+<text x="930" y="1169.4" text-anchor="middle" font-size="15" fill="#111">report (CSV)</text>
+<ellipse cx="555" cy="1235" rx="144.7" ry="32" fill="#ffffff" stroke="#7048e8" stroke-width="2"/>
+<text x="555" y="1231.4" text-anchor="middle" font-size="15" fill="#111">Choose active rule set</text>
+<text x="555" y="1249.4" text-anchor="middle" font-size="15" fill="#111">(England / Scotland)</text>
+<ellipse cx="555" cy="1345" rx="132.8" ry="32" fill="#ffffff" stroke="#c2255c" stroke-width="2"/>
+<text x="555" y="1341.4" text-anchor="middle" font-size="15" fill="#111">Create user accounts</text>
+<text x="555" y="1359.4" text-anchor="middle" font-size="15" fill="#111">and assign roles</text>
+<ellipse cx="555" cy="1420" rx="138.7" ry="32" fill="#ffffff" stroke="#c2255c" stroke-width="2"/>
+<text x="555" y="1416.4" text-anchor="middle" font-size="15" fill="#111">Manage deadline rules</text>
+<text x="555" y="1434.4" text-anchor="middle" font-size="15" fill="#111">and bank holidays</text>
+<ellipse cx="950" cy="1385" rx="132.8" ry="24" fill="#ffffff" stroke="#c2255c" stroke-width="2"/>
+<text x="950" y="1390.4" text-anchor="middle" font-size="15" fill="#111">Import bank holidays</text>
+<ellipse cx="555" cy="1500" rx="97.2" ry="24" fill="#ffffff" stroke="#c2255c" stroke-width="2"/>
+<text x="555" y="1505.4" text-anchor="middle" font-size="15" fill="#111">View audit log</text>
+<ellipse cx="1290" cy="650" rx="109.0" ry="32" fill="#ffffff" stroke="#e67700" stroke-width="2"/>
+<text x="1290" y="646.4" text-anchor="middle" font-size="15" fill="#111">Calculate repair</text>
+<text x="1290" y="664.4" text-anchor="middle" font-size="15" fill="#111">deadline</text>
+<ellipse cx="1290" cy="910" rx="115.0" ry="32" fill="#ffffff" stroke="#e67700" stroke-width="2"/>
+<text x="1290" y="906.4" text-anchor="middle" font-size="15" fill="#111">Send notification</text>
+<text x="1290" y="924.4" text-anchor="middle" font-size="15" fill="#111">(in-app / email)</text>
+<ellipse cx="1445" cy="1040" rx="95.0" ry="32" fill="#ffffff" stroke="#e67700" stroke-width="2"/>
+<text x="1445" y="1036.4" text-anchor="middle" font-size="15" fill="#111">Retry failed</text>
+<text x="1445" y="1054.4" text-anchor="middle" font-size="15" fill="#111">emails</text>
+<ellipse cx="1290" cy="1170" rx="132.8" ry="32" fill="#ffffff" stroke="#e67700" stroke-width="2"/>
+<text x="1290" y="1166.4" text-anchor="middle" font-size="15" fill="#111">Send deadline alerts</text>
+<text x="1290" y="1184.4" text-anchor="middle" font-size="15" fill="#111">(at risk / overdue)</text>
+<rect x="745.9" y="507.3" width="57.2" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="774.5" y="519.3" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«extend»</text>
+<rect x="691.3" y="557.6" width="166.0" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="774.3" y="569.6" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«extend» [when completed]</text>
+<rect x="902.6" y="640.0" width="63.6" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="934.4" y="652.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«include»</text>
+<rect x="892.5" y="770.6" width="63.6" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="924.3" y="782.6" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«include»</text>
+<rect x="898.6" y="873.1" width="63.6" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="930.4" y="885.1" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«include»</text>
+<rect x="892.4" y="966.2" width="63.6" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="924.2" y="978.2" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«include»</text>
+<rect x="1258.2" y="1030.0" width="63.6" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="1290.0" y="1042.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«include»</text>
+<rect x="719.8" y="1145.0" width="57.2" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="748.4" y="1157.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«extend»</text>
+<rect x="729.0" y="1392.0" width="57.2" height="15" fill="#ffffff" opacity="0.9"/>
+<text x="757.6" y="1404.0" text-anchor="middle" font-size="11.5" font-style="italic" fill="#333">«extend»</text>
+<circle cx="95" cy="116" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="95" y1="127" x2="95" y2="162" stroke="#222" stroke-width="1.8"/>
+<line x1="73" y1="142" x2="117" y2="142" stroke="#222" stroke-width="1.8"/>
+<line x1="95" y1="162" x2="79" y2="188" stroke="#222" stroke-width="1.8"/>
+<line x1="95" y1="162" x2="111" y2="188" stroke="#222" stroke-width="1.8"/>
+<rect x="64.9" y="195.0" width="60.2" height="16" fill="#fff" opacity="0.9"/>
+<text x="95" y="208" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Visitor</text>
+<circle cx="95" cy="301" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="95" y1="312" x2="95" y2="347" stroke="#222" stroke-width="1.8"/>
+<line x1="73" y1="327" x2="117" y2="327" stroke="#222" stroke-width="1.8"/>
+<line x1="95" y1="347" x2="79" y2="373" stroke="#222" stroke-width="1.8"/>
+<line x1="95" y1="347" x2="111" y2="373" stroke="#222" stroke-width="1.8"/>
+<rect x="34.8" y="380.0" width="120.4" height="16" fill="#fff" opacity="0.9"/>
+<text x="95" y="393" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Logged-in User</text>
+<rect x="52.0" y="397.0" width="86.0" height="16" fill="#fff" opacity="0.9"/>
+<text x="95" y="410" text-anchor="middle" font-size="14" font-style="italic" fill="#111">{abstract}</text>
+<circle cx="225" cy="571" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="582" x2="225" y2="617" stroke="#222" stroke-width="1.8"/>
+<line x1="203" y1="597" x2="247" y2="597" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="617" x2="209" y2="643" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="617" x2="241" y2="643" stroke="#222" stroke-width="1.8"/>
+<rect x="199.2" y="650.0" width="51.6" height="16" fill="#fff" opacity="0.9"/>
+<text x="225" y="663" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Tenant</text>
+<circle cx="225" cy="786" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="797" x2="225" y2="832" stroke="#222" stroke-width="1.8"/>
+<line x1="203" y1="812" x2="247" y2="812" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="832" x2="209" y2="858" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="832" x2="241" y2="858" stroke="#222" stroke-width="1.8"/>
+<rect x="182.0" y="865.0" width="86.0" height="16" fill="#fff" opacity="0.9"/>
+<text x="225" y="878" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Contractor</text>
+<circle cx="225" cy="976" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="987" x2="225" y2="1022" stroke="#222" stroke-width="1.8"/>
+<line x1="203" y1="1002" x2="247" y2="1002" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1022" x2="209" y2="1048" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1022" x2="241" y2="1048" stroke="#222" stroke-width="1.8"/>
+<rect x="160.5" y="1055.0" width="129.0" height="16" fill="#fff" opacity="0.9"/>
+<text x="225" y="1068" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Housing Officer</text>
+<circle cx="225" cy="1181" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1192" x2="225" y2="1227" stroke="#222" stroke-width="1.8"/>
+<line x1="203" y1="1207" x2="247" y2="1207" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1227" x2="209" y2="1253" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1227" x2="241" y2="1253" stroke="#222" stroke-width="1.8"/>
+<rect x="194.9" y="1260.0" width="60.2" height="16" fill="#fff" opacity="0.9"/>
+<text x="225" y="1273" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Manager</text>
+<circle cx="225" cy="1386" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1397" x2="225" y2="1432" stroke="#222" stroke-width="1.8"/>
+<line x1="203" y1="1412" x2="247" y2="1412" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1432" x2="209" y2="1458" stroke="#222" stroke-width="1.8"/>
+<line x1="225" y1="1432" x2="241" y2="1458" stroke="#222" stroke-width="1.8"/>
+<rect x="169.1" y="1465.0" width="111.8" height="16" fill="#fff" opacity="0.9"/>
+<text x="225" y="1478" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Administrator</text>
+<rect x="164.8" y="1482.0" width="120.4" height="16" fill="#fff" opacity="0.9"/>
+<text x="225" y="1495" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">(Django staff)</text>
+<circle cx="1745" cy="876" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="887" x2="1745" y2="922" stroke="#222" stroke-width="1.8"/>
+<line x1="1723" y1="902" x2="1767" y2="902" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="922" x2="1729" y2="948" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="922" x2="1761" y2="948" stroke="#222" stroke-width="1.8"/>
+<rect x="1710.6" y="955.0" width="68.8" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="968" text-anchor="middle" font-size="14" font-style="italic" fill="#111">«system»</text>
+<rect x="1689.1" y="972.0" width="111.8" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="985" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Email Service</text>
+<rect x="1719.2" y="989.0" width="51.6" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1002" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">(SMTP)</text>
+<circle cx="1745" cy="1126" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="1137" x2="1745" y2="1172" stroke="#222" stroke-width="1.8"/>
+<line x1="1723" y1="1152" x2="1767" y2="1152" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="1172" x2="1729" y2="1198" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="1172" x2="1761" y2="1198" stroke="#222" stroke-width="1.8"/>
+<rect x="1710.6" y="1205.0" width="68.8" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1218" text-anchor="middle" font-size="14" font-style="italic" fill="#111">«system»</text>
+<rect x="1693.4" y="1222.0" width="103.2" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1235" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Windows Task</text>
+<rect x="1706.3" y="1239.0" width="77.4" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1252" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Scheduler</text>
+<circle cx="1745" cy="1341" r="11" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="1352" x2="1745" y2="1387" stroke="#222" stroke-width="1.8"/>
+<line x1="1723" y1="1367" x2="1767" y2="1367" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="1387" x2="1729" y2="1413" stroke="#222" stroke-width="1.8"/>
+<line x1="1745" y1="1387" x2="1761" y2="1413" stroke="#222" stroke-width="1.8"/>
+<rect x="1710.6" y="1420.0" width="68.8" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1433" text-anchor="middle" font-size="14" font-style="italic" fill="#111">«system»</text>
+<rect x="1697.7" y="1437.0" width="94.6" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1450" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">GOV.UK Bank</text>
+<rect x="1693.4" y="1454.0" width="103.2" height="16" fill="#fff" opacity="0.9"/>
+<text x="1745" y="1467" text-anchor="middle" font-size="14" font-weight="bold" fill="#111">Holidays API</text>
+<rect x="1625" y="1500" width="225" height="98" fill="#fff" stroke="#888"/>
+<text x="1635" y="1518" font-size="12.5" font-weight="bold">Key</text>
+<line x1="1635" y1="1536" x2="1675" y2="1536" stroke="#222" stroke-width="1.4"/><text x="1683" y="1540" font-size="11.5">Association</text>
+<line x1="1635" y1="1558" x2="1675" y2="1558" stroke="#222" stroke-width="1.3" stroke-dasharray="7,5" marker-end="url(#open)"/><text x="1683" y="1562" font-size="11.5">«include» / «extend»</text>
+<line x1="1635" y1="1580" x2="1675" y2="1580" stroke="#222" stroke-width="1.4" marker-end="url(#tri)"/><text x="1683" y="1584" font-size="11.5">Generalisation</text>
+</svg>

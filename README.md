@@ -99,6 +99,15 @@ Photos are streamed through an authenticated, permission-checked endpoint. The p
 
 Set a strong `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, and a specific comma-separated `DJANGO_ALLOWED_HOSTS`. Configure PostgreSQL and SMTP credentials through environment variables or a secret manager. Serve over HTTPS; secure cookies, SSL redirect and HSTS are enabled by default when DEBUG is false. Review reverse-proxy HTTPS settings before launch. Run `python manage.py check --deploy`, configure static collection and a production WSGI/ASGI server, back up PostgreSQL before migrations, keep media private, and configure/monitor a scheduler if automated alerts are needed. Do not use Django `runserver` in production.
 
+## Project documentation
+
+- [Requirements specification](docs/requirements/REQUIREMENTS.md): functional, non-functional and business rules
+- [User stories with MoSCoW priorities](docs/requirements/USER_STORIES.md): 43 stories with acceptance criteria
+- [UML use case diagram](docs/uml/README.md): diagram and traceability to the code
+- [System design](docs/design/README.md): architecture diagram and ERD
+- [Development history](docs/project/DEVELOPMENT_HISTORY.md): Git workflow, timeline and contributions
+- [Product backlog](docs/project/backlog/BACKLOG.md): 43 stories with priority, owner and delivering commit
+
 ## Git branch and commits
 
 See [`docs/member3/GitHub_Guide.md`](docs/member3/GitHub_Guide.md): branch `feature/member3-notifications-security`, stage patches and suggested commit messages ([`Development_Stages.md`](docs/member3/Development_Stages.md)), and a pull request description. Do not force-push over another member's work.
