@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="context-stroke"/></marker></defs>
+<rect width="1600" height="1000" fill="#ffffff"/>
+<text x="800.0" y="44" font-size="28" font-weight="bold" font-style="normal" text-anchor="middle" fill="#111">System Architecture: Repair Compliance Tracker</text>
+<text x="800.0" y="74" font-size="16" font-weight="normal" font-style="normal" text-anchor="middle" fill="#444">A Django web application in three layers, with a PostgreSQL database and a few outside services</text>
+<rect x="40" y="150" width="300" height="470" rx="14" fill="#f1f3f5" stroke="#868e96" stroke-width="2"/>
+<text x="190.0" y="186" font-size="20" font-weight="bold" font-style="normal" text-anchor="middle" fill="#343a40">USERS</text>
+<text x="190.0" y="210" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#555">using a web browser</text>
+<circle cx="95" cy="251" r="9" fill="#fff" stroke="#1c7ed6" stroke-width="2.2"/>
+<path d="M81,281 Q95,259 109,281" fill="#fff" stroke="#1c7ed6" stroke-width="2.2"/>
+<text x="125" y="271" font-size="17" font-weight="bold" font-style="normal" text-anchor="start" fill="#1c7ed6">Tenant</text>
+<circle cx="95" cy="323" r="9" fill="#fff" stroke="#2f9e44" stroke-width="2.2"/>
+<path d="M81,353 Q95,331 109,353" fill="#fff" stroke="#2f9e44" stroke-width="2.2"/>
+<text x="125" y="343" font-size="17" font-weight="bold" font-style="normal" text-anchor="start" fill="#2f9e44">Contractor</text>
+<circle cx="95" cy="395" r="9" fill="#fff" stroke="#e8590c" stroke-width="2.2"/>
+<path d="M81,425 Q95,403 109,425" fill="#fff" stroke="#e8590c" stroke-width="2.2"/>
+<text x="125" y="415" font-size="17" font-weight="bold" font-style="normal" text-anchor="start" fill="#e8590c">Housing Officer</text>
+<circle cx="95" cy="467" r="9" fill="#fff" stroke="#7048e8" stroke-width="2.2"/>
+<path d="M81,497 Q95,475 109,497" fill="#fff" stroke="#7048e8" stroke-width="2.2"/>
+<text x="125" y="487" font-size="17" font-weight="bold" font-style="normal" text-anchor="start" fill="#7048e8">Manager</text>
+<circle cx="95" cy="539" r="9" fill="#fff" stroke="#c2255c" stroke-width="2.2"/>
+<path d="M81,569 Q95,547 109,569" fill="#fff" stroke="#c2255c" stroke-width="2.2"/>
+<text x="125" y="559" font-size="17" font-weight="bold" font-style="normal" text-anchor="start" fill="#c2255c">Administrator</text>
+<rect x="470" y="120" width="640" height="640" rx="18" fill="#f8f9fa" stroke="#1c7ed6" stroke-width="3"/>
+<text x="790.0" y="158" font-size="20" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1c7ed6">REPAIR COMPLIANCE TRACKER</text>
+<text x="790.0" y="182" font-size="15" font-weight="normal" font-style="normal" text-anchor="middle" fill="#444">Django web application (Python)</text>
+<rect x="500" y="210" width="580" height="150" rx="12" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="522" y="244" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#1c7ed6">1  WEB LAYER</text>
+<text x="1058" y="243" font-size="14" font-weight="normal" font-style="italic" text-anchor="end" fill="#555">What users see and click</text>
+<text x="540" y="276" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Web pages and forms for each role</text>
+<text x="540" y="304" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Log in and role checks</text>
+<text x="540" y="332" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Django admin for administrators</text>
+<rect x="500" y="400" width="580" height="190" rx="12" fill="#fff9db" stroke="#e67700" stroke-width="2"/>
+<text x="522" y="434" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#e67700">2  BUSINESS LOGIC</text>
+<text x="1058" y="433" font-size="14" font-weight="normal" font-style="italic" text-anchor="end" fill="#555">The rules of the system</text>
+<text x="540" y="466" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Repair workflow (status changes)</text>
+<text x="540" y="494" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Deadlines and compliance (England / Scotland)</text>
+<text x="540" y="522" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Notifications (in the app and by email)</text>
+<text x="540" y="550" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Photo checks and PDF reports</text>
+<rect x="500" y="630" width="580" height="125" rx="12" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/>
+<text x="522" y="664" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#2f9e44">3  DATA LAYER</text>
+<text x="1058" y="663" font-size="14" font-weight="normal" font-style="italic" text-anchor="end" fill="#555">How data is stored</text>
+<text x="540" y="696" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Models: Report, Case, Audit log, Rules, ...</text>
+<text x="540" y="724" font-size="16" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">•  Django ORM turns them into database tables</text>
+<line x1="790.0" y1="362" x2="790.0" y2="398" stroke="#333" stroke-width="2.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line x1="790.0" y1="592" x2="790.0" y2="628" stroke="#333" stroke-width="2.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path d="M1260,574 L1260,666 A130.0,14 0 0 0 1520,666 L1520,574" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2.2"/>
+<ellipse cx="1390.0" cy="574" rx="130.0" ry="14" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2.2"/>
+<text x="1390.0" y="620" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#2b8a3e">PostgreSQL database</text>
+<text x="1390.0" y="645" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">all repair data</text>
+<rect x="1260" y="725" width="260" height="90" rx="8" fill="#d3f9d8" stroke="#2f9e44" stroke-width="2"/>
+<text x="1390.0" y="765" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#2b8a3e">Private photo storage</text>
+<text x="1390.0" y="790" font-size="13" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">repair photos (only for allowed users)</text>
+<rect x="1260" y="250" width="260" height="90" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>
+<text x="1390.0" y="290" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#d9480f">Email server (SMTP)</text>
+<text x="1390.0" y="315" font-size="13" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">sends email notifications</text>
+<rect x="1260" y="400" width="260" height="90" rx="12" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>
+<text x="1390.0" y="440" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#d9480f">GOV.UK</text>
+<text x="1390.0" y="465" font-size="13" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">bank holiday dates</text>
+<line x1="344" y1="285.0" x2="466" y2="285.0" stroke="#1c7ed6" stroke-width="2.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect x="366.2" y="255.0" width="77.6" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="405.0" y="271.0" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1c7ed6">requests</text>
+<text x="405.0" y="315.0" font-size="13" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1c7ed6">web pages,</text>
+<text x="405.0" y="332.0" font-size="13" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1c7ed6">PDF and CSV files</text>
+<line x1="1114" y1="667.5" x2="1258" y2="620" stroke="#2f9e44" stroke-width="2.6" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect x="1113.9" y="602" width="102.19999999999999" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="1165" y="618" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#2f9e44">save / read</text>
+<line x1="1114" y1="717.5" x2="1258" y2="770" stroke="#2f9e44" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="1134.4" y="726" width="61.199999999999996" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="1165" y="742" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#2f9e44">photos</text>
+<line x1="1114" y1="455.0" x2="1258" y2="295" stroke="#e8590c" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="1129.4" y="314" width="61.199999999999996" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="1160" y="330" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#e8590c">emails</text>
+<line x1="1258" y1="445" x2="1114" y2="510.0" stroke="#e8590c" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="1130.7" y="514" width="118.6" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="1190" y="530" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#e8590c">holiday dates</text>
+<rect x="470" y="800" width="300" height="120" rx="12" fill="#f3f0ff" stroke="#7048e8" stroke-width="2"/>
+<text x="620.0" y="834" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#5f3dc4">Windows Task Scheduler</text>
+<text x="620.0" y="860" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">runs background jobs:</text>
+<text x="620.0" y="882" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">deadline alerts and</text>
+<text x="620.0" y="902" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">retrying failed emails</text>
+<line x1="620.0" y1="796" x2="620.0" y2="764" stroke="#7048e8" stroke-width="2.6" marker-end="url(#ah)"/>
+<rect x="632.6" y="770" width="44.8" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="655.0" y="786" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#7048e8">runs</text>
+<rect x="810" y="800" width="300" height="120" rx="12" fill="#f8f0fc" stroke="#9c36b5" stroke-width="2"/>
+<text x="960.0" y="834" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#862e9c">GitHub + GitHub Actions</text>
+<text x="960.0" y="860" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">stores the code and</text>
+<text x="960.0" y="882" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">runs all tests automatically</text>
+<text x="960.0" y="902" font-size="14" font-weight="normal" font-style="normal" text-anchor="middle" fill="#333">on every change</text>
+<line x1="960.0" y1="764" x2="960.0" y2="796" stroke="#9c36b5" stroke-width="2.6" stroke-dasharray="8,6" marker-end="url(#ah)"/>
+<rect x="972.6" y="770" width="44.8" height="20" rx="4" fill="#fff" opacity="0.95"/>
+<text x="995.0" y="786" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#9c36b5">code</text>
+<rect x="40" y="650" width="390" height="300" rx="12" fill="#ffffff" stroke="#adb5bd" stroke-width="2"/>
+<text x="60" y="684" font-size="16" font-weight="bold" font-style="normal" text-anchor="start" fill="#111">Example: a tenant reports a repair</text>
+<text x="64" y="724" font-size="15" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">1. Tenant fills in the form (web layer)</text>
+<text x="64" y="760" font-size="15" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">2. Role and photo are checked</text>
+<text x="64" y="796" font-size="15" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">3. Business logic sets the deadline</text>
+<text x="64" y="832" font-size="15" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">4. Data layer saves it in PostgreSQL</text>
+<text x="64" y="868" font-size="15" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">5. Officers get a notification (and email)</text>
+<text x="64" y="904" font-size="15" font-weight="normal" font-style="normal" text-anchor="start" fill="#222">6. Tenant sees "Report sent"</text>
+</svg>

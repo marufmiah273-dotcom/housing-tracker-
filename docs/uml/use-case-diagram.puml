@@ -1,0 +1,129 @@
+@startuml use-case-diagram
+' UML Use Case Diagram - Repair Compliance Tracker
+' Edit with the PlantUML extension in VS Code, or paste into https://www.plantuml.com/plantuml
+' The PNG/SVG in this folder are the reviewed final versions of this diagram.
+
+left to right direction
+skinparam actorStyle stick
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+
+actor "Visitor" as Visitor
+actor "Logged-in User\n{abstract}" as User
+actor "Tenant" as Tenant
+actor "Contractor" as Contractor
+actor "Housing Officer" as HO
+actor "Manager" as Manager
+actor "Administrator\n(Django staff)" as Admin
+actor "Email Service\n(SMTP)" as Email <<system>>
+actor "Windows Task\nScheduler" as Scheduler <<system>>
+actor "GOV.UK Bank\nHolidays API" as GovUK <<system>>
+
+' Generalisation (inheritance)
+User -up-|> Visitor
+Tenant -up-|> User
+Contractor -up-|> User
+HO -up-|> User
+Admin -up-|> User
+Manager -up-|> HO
+
+rectangle "Repair Compliance Tracker" {
+
+  package "Public (no login needed)" {
+    usecase "Log in (accept terms)" as UC_Login
+    usecase "View terms and conditions" as UC_Terms
+  }
+
+  package "All logged-in users" {
+    usecase "Log out" as UC_Logout
+    usecase "View notifications\nand mark as read" as UC_Notes
+    usecase "Manage profile and\nalert settings" as UC_Profile
+  }
+
+  package "Tenant" #E7F5FF {
+    usecase "Track my reports\n(progress and deadline)" as UC_Track
+    usecase "Download report PDF" as UC_PDF
+    usecase "Rate completed repair" as UC_Rate
+    usecase "Submit repair report\n(optional photo)" as UC_Submit
+  }
+
+  package "Contractor" #EBFBEE {
+    usecase "View assigned cases" as UC_MyCases
+    usecase "Update repair status\n(start / complete)" as UC_Update
+  }
+
+  package "Housing Officer" #FFF4E6 {
+    usecase "View and search\nall cases" as UC_AllCases
+    usecase "Assign or reassign\ncontractor" as UC_Assign
+  }
+
+  package "Manager" #F3F0FF {
+    usecase "View compliance\ndashboard (filters)" as UC_Dash
+    usecase "Export compliance\nreport (CSV)" as UC_CSV
+    usecase "Choose active rule set\n(England / Scotland)" as UC_Rules
+  }
+
+  package "Administrator" #FFF0F6 {
+    usecase "Create user accounts\nand assign roles" as UC_Users
+    usecase "Manage deadline rules\nand bank holidays" as UC_RuleAdmin
+    usecase "Import bank holidays" as UC_Import
+    usecase "View audit log" as UC_Audit
+  }
+
+  package "Automatic system tasks" #FFF9DB {
+    usecase "Calculate repair\ndeadline" as UC_Deadline
+    usecase "Send notification\n(in-app / email)" as UC_Notify
+    usecase "Retry failed\nemails" as UC_Retry
+    usecase "Send deadline alerts\n(at risk / overdue)" as UC_Alerts
+  }
+}
+
+' Associations
+Visitor -- UC_Login
+Visitor -- UC_Terms
+User -- UC_Logout
+User -- UC_Notes
+User -- UC_Profile
+Tenant -- UC_Track
+Tenant -- UC_Submit
+Contractor -- UC_MyCases
+Contractor -- UC_Update
+HO -- UC_AllCases
+HO -- UC_Assign
+Manager -- UC_Dash
+Manager -- UC_Rules
+Admin -- UC_Users
+Admin -- UC_RuleAdmin
+Admin -- UC_Audit
+UC_Notify -- Email
+UC_Retry -- Email
+UC_Alerts -- Scheduler
+UC_Retry -- Scheduler
+UC_Import -- GovUK
+
+' Include and extend
+UC_PDF .> UC_Track : <<extend>>
+UC_Rate .> UC_Track : <<extend>>\n[when completed]
+UC_Submit .> UC_Deadline : <<include>>
+UC_Submit .> UC_Notify : <<include>>
+UC_Update .> UC_Notify : <<include>>
+UC_Assign .> UC_Notify : <<include>>
+UC_Alerts .> UC_Notify : <<include>>
+UC_CSV .> UC_Dash : <<extend>>
+UC_Import .> UC_RuleAdmin : <<extend>>
+
+note as KeyNotes
+  **Key notes**
+  1. There is no self-registration. The Administrator
+     creates every account and adds it to a role group.
+  2. Every role inherits the use cases of Logged-in User (and Visitor).
+  3. Each page checks the user's role. A contractor only
+     sees cases assigned to them.
+  4. Repair photos and PDFs are only shown to authorised users.
+  5. Notifications follow each user's app and email alert settings.
+  6. Deadlines use the active rule set (England or Scotland)
+     and regional bank holidays.
+end note
+@enduml

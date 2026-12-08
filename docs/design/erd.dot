@@ -1,0 +1,163 @@
+// Entity Relationship Diagram: Repair Compliance Tracker
+// Source: repairs/models.py (and Django's built-in auth User and Group).
+// Render: dot -Tsvg erd.dot -o erd.svg   |   dot -Tpng -Gdpi=150 erd.dot -o erd.png
+// Crow's foot notation:  |  = exactly one   o| = zero or one   o< = zero or many
+digraph ERD {
+  graph [rankdir=LR, splines=spline, nodesep=0.5, ranksep=1.4, pad=0.4, fontname="Helvetica",
+         label=<<b>Entity Relationship Diagram: Repair Compliance Tracker</b><br/><font point-size="11">Source: repairs/models.py and Django auth. PK = primary key, FK = foreign key, UQ = unique.</font>>,
+         labelloc=t, fontsize=20];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [dir=both, color="#444444", fontname="Helvetica", fontsize=10, penwidth=1.3];
+
+  User [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#495057" colspan="2"><font color="white"><b>User</b> (Django auth)</font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"></td><td align="left">username (UQ)</td></tr>
+    <tr><td align="left"></td><td align="left">password (hashed)</td></tr>
+    <tr><td align="left"></td><td align="left">email</td></tr>
+    <tr><td align="left"></td><td align="left">is_staff, is_active</td></tr>
+    <tr><td align="left"></td><td align="left">last_login</td></tr>
+  </table>>];
+
+  Group [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#495057" colspan="2"><font color="white"><b>Group</b> (Django auth)</font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"></td><td align="left">name (UQ): Tenant, Contractor,<br align="left"/>Housing Officer, Manager<br align="left"/></td></tr>
+  </table>>];
+
+  Profile [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#1c7ed6" colspan="2"><font color="white"><b>Profile</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">user_id (UQ) → User</td></tr>
+    <tr><td align="left"></td><td align="left">phone</td></tr>
+    <tr><td align="left"></td><td align="left">best_time</td></tr>
+    <tr><td align="left"></td><td align="left">access_note</td></tr>
+    <tr><td align="left"></td><td align="left">email_updates</td></tr>
+    <tr><td align="left"></td><td align="left">app_alerts</td></tr>
+  </table>>];
+
+  Report [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#1c7ed6" colspan="2"><font color="white"><b>Report</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">tenant_id → User</td></tr>
+    <tr><td align="left"></td><td align="left">description</td></tr>
+    <tr><td align="left"></td><td align="left">photo (optional)</td></tr>
+    <tr><td align="left"></td><td align="left">severity</td></tr>
+    <tr><td align="left"></td><td align="left">created_at</td></tr>
+  </table>>];
+
+  Case [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#2f9e44" colspan="2"><font color="white"><b>Case</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">report_id (UQ) → Report</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">contractor_id → User (optional)</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">rule_set_id → RuleSet (optional)</td></tr>
+    <tr><td align="left"></td><td align="left">status</td></tr>
+    <tr><td align="left"></td><td align="left">deadline, deadline_at</td></tr>
+    <tr><td align="left"></td><td align="left">deadline_unit, deadline_period</td></tr>
+    <tr><td align="left"></td><td align="left">rule_label, rule_region</td></tr>
+    <tr><td align="left"></td><td align="left">completed_at</td></tr>
+    <tr><td align="left"></td><td align="left">rating, feedback</td></tr>
+  </table>>];
+
+  AuditLog [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#c2255c" colspan="2"><font color="white"><b>AuditLog</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">case_id → Case</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">user_id → User (optional)</td></tr>
+    <tr><td align="left"></td><td align="left">action</td></tr>
+    <tr><td align="left"></td><td align="left">timestamp</td></tr>
+  </table>>];
+
+  DeadlineHistory [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#c2255c" colspan="2"><font color="white"><b>DeadlineHistory</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">case_id → Case</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">changed_by_id → User (optional)</td></tr>
+    <tr><td align="left"></td><td align="left">deadline_at</td></tr>
+    <tr><td align="left"></td><td align="left">rule_label</td></tr>
+    <tr><td align="left"></td><td align="left">reason</td></tr>
+    <tr><td align="left"></td><td align="left">created_at</td></tr>
+  </table>>];
+
+  RuleSet [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#7048e8" colspan="2"><font color="white"><b>RuleSet</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"></td><td align="left">name (UQ)</td></tr>
+    <tr><td align="left"></td><td align="left">is_active (only one)</td></tr>
+    <tr><td align="left"></td><td align="left">region</td></tr>
+    <tr><td align="left"></td><td align="left">description</td></tr>
+    <tr><td align="left"></td><td align="left">at_risk_working_days</td></tr>
+    <tr><td align="left"></td><td align="left">at_risk_hours</td></tr>
+  </table>>];
+
+  DeadlineRule [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#7048e8" colspan="2"><font color="white"><b>DeadlineRule</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">rule_set_id → RuleSet</td></tr>
+    <tr><td align="left"></td><td align="left">severity</td></tr>
+    <tr><td align="left"></td><td align="left">unit, period</td></tr>
+    <tr><td align="left"></td><td align="left">milestone</td></tr>
+    <tr><td align="left"></td><td align="left">legal_source</td></tr>
+    <tr><td align="left"></td><td align="left">is_demonstration</td></tr>
+    <tr><td align="left"></td><td align="left">notes</td></tr>
+    <tr><td align="left" colspan="2"><i>UQ (rule_set, severity)</i></td></tr>
+  </table>>];
+
+  BankHoliday [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#7048e8" colspan="2"><font color="white"><b>BankHoliday</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"></td><td align="left">date</td></tr>
+    <tr><td align="left"></td><td align="left">region</td></tr>
+    <tr><td align="left"></td><td align="left">name</td></tr>
+    <tr><td align="left" colspan="2"><i>UQ (date, region)</i></td></tr>
+  </table>>];
+
+  Notification [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#e67700" colspan="2"><font color="white"><b>Notification</b> (in-app)</font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">user_id → User</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">case_id → Case (optional)</td></tr>
+    <tr><td align="left"></td><td align="left">title, message</td></tr>
+    <tr><td align="left"></td><td align="left">is_read</td></tr>
+    <tr><td align="left"></td><td align="left">created_at</td></tr>
+  </table>>];
+
+  NotificationDelivery [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#e67700" colspan="2"><font color="white"><b>NotificationDelivery</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">user_id → User</td></tr>
+    <tr><td align="left"></td><td align="left">event_key, channel</td></tr>
+    <tr><td align="left"></td><td align="left">email_subject, email_body</td></tr>
+    <tr><td align="left"></td><td align="left">status, attempts, last_error</td></tr>
+    <tr><td align="left"></td><td align="left">created_at, sent_at</td></tr>
+    <tr><td align="left" colspan="2"><i>UQ (user, event_key, channel)</i></td></tr>
+  </table>>];
+
+  AlertDelivery [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" bgcolor="white">
+    <tr><td bgcolor="#e67700" colspan="2"><font color="white"><b>AlertDelivery</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">case_id → Case</td></tr>
+    <tr><td align="left"></td><td align="left">alert_type</td></tr>
+    <tr><td align="left"></td><td align="left">created_at</td></tr>
+    <tr><td align="left" colspan="2"><i>UQ (case, alert_type)</i></td></tr>
+  </table>>];
+
+  // ---- relationships (tail = "one" side, head = "many" side) ----
+  User -> Group                [arrowtail=crowodot, arrowhead=crowodot, label="belongs to (role)"];
+  User -> Profile              [arrowtail=tee, arrowhead=teeodot, label="has"];
+  User -> Report               [arrowtail=tee, arrowhead=crowodot, label="submits (tenant)"];
+  Report -> Case               [arrowtail=tee, arrowhead=tee, label="opens"];
+  User -> Case                 [arrowtail=teeodot, arrowhead=crowodot, label="assigned (contractor)"];
+  RuleSet -> Case              [arrowtail=teeodot, arrowhead=crowodot, label="sets deadline"];
+  RuleSet -> DeadlineRule      [arrowtail=tee, arrowhead=crowodot, label="contains"];
+  Case -> AuditLog             [arrowtail=tee, arrowhead=crowodot, label="recorded in"];
+  User -> AuditLog             [arrowtail=teeodot, arrowhead=crowodot, label="performed by"];
+  Case -> DeadlineHistory      [arrowtail=tee, arrowhead=crowodot, label="deadline changes"];
+  User -> DeadlineHistory      [arrowtail=teeodot, arrowhead=crowodot, label="changed by"];
+  User -> Notification         [arrowtail=tee, arrowhead=crowodot, label="receives"];
+  Case -> Notification         [arrowtail=teeodot, arrowhead=crowodot, label="about"];
+  User -> NotificationDelivery [arrowtail=tee, arrowhead=crowodot, label="delivered to"];
+  Case -> AlertDelivery        [arrowtail=tee, arrowhead=crowodot, label="alerted (max 1 per type)"];
+  RuleSet -> BankHoliday       [dir=none, style=dashed, color="#868e96", label="matched by region\n(no foreign key)"];
+}
